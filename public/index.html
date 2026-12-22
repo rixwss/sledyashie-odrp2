@@ -435,10 +435,10 @@ button .svg-icon{ width: 16px; height: 16px; }
 .archive-entry{ background: rgba(255,255,255,0.02); border: 1px solid var(--line-soft); border-radius: 16px; padding: 14px 18px; margin: 12px 0; transition: all .25s; }
 .archive-entry:hover{ border-color: var(--line-strong); }
 .archive-entry[open]{ border-color: rgba(255,45,85,0.3); background: linear-gradient(180deg, rgba(255,45,85,0.025), rgba(255,255,255,0.01)); }
-.archive-entry summary{ cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; list-style: none; padding: 4px 0; }
-.archive-entry summary::-webkit-details-marker{ display: none; }
-.archive-entry summary::before{ content: '▸'; color: var(--muted); font-size: 14px; transition: transform .2s, color .2s; flex-shrink: 0; }
-.archive-entry[open] summary::before{ transform: rotate(90deg); color: var(--accent-bright); }
+.archive-entry > summary{ cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; list-style: none; padding: 4px 0; }
+.archive-entry > summary::-webkit-details-marker{ display: none; }
+.archive-entry > summary::before{ content: '▸'; color: var(--muted); font-size: 14px; transition: transform .2s, color .2s; flex-shrink: 0; }
+.archive-entry[open] > summary::before{ transform: rotate(90deg); color: var(--accent-bright); }
 .archive-title{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; flex: 1; }
 .archive-title .week-label{ font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
 .archive-title .week-icon{ display: inline-flex; align-items: center; justify-content: center; color: var(--muted); opacity: .8; }
@@ -453,6 +453,12 @@ button .svg-icon{ width: 16px; height: 16px; }
 .archive-meta .archive-date{ white-space: nowrap; opacity: 0.7; font-size: 12px; }
 .archive-entry > .archive-body{ margin-top: 16px; }
 .archive-entry pre{ white-space: pre-wrap; word-wrap: break-word; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; line-height: 1.6; margin: 12px 0 0; background: #0a0a0c; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-soft); color: var(--text-soft); }
+.arch-text-details{ margin-top: 14px; }
+.arch-text-details summary{ cursor: pointer; user-select: none; padding: 8px 0; color: var(--muted); font-size: 13px; transition: color .2s; }
+.arch-text-details summary:hover{ color: var(--text-soft); }
+.arch-text-details summary::-webkit-details-marker{ display:none; }
+.arch-text-details summary::before{ content: '▸'; margin-right: 6px; color: var(--muted); display:inline-block; transition: transform .2s; }
+.arch-text-details[open] summary::before{ transform: rotate(90deg); color: var(--accent-bright); }
 
 .import-box{ margin: 12px 0; padding: 18px; border: 1px dashed var(--line); border-radius: 16px; background: rgba(255,255,255,0.015); }
 .import-box .field{ margin-bottom: 12px; }
@@ -506,8 +512,8 @@ button .svg-icon{ width: 16px; height: 16px; }
 
 .note{ font-size: 13px; color: var(--muted); line-height: 1.55; }
 .permanent{ margin-top: 14px; color: var(--muted); font-size: 13px; }
-.permanent summary{ cursor: pointer; user-select: none; padding: 8px 0; transition: color .2s; }
-.permanent summary:hover{ color: var(--text-soft); }
+.permanent > summary{ cursor: pointer; user-select: none; padding: 8px 0; transition: color .2s; }
+.permanent > summary:hover{ color: var(--text-soft); }
 
 .modal-overlay{ position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px; animation: fadeIn .2s ease-out; }
 @keyframes fadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
@@ -563,6 +569,10 @@ button .svg-icon{ width: 16px; height: 16px; }
   -webkit-backdrop-filter: blur(36px) saturate(180%);
   text-align: center;
   overflow: hidden;
+  transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .3s;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 .auth-card::before{
   content: '';
@@ -574,6 +584,16 @@ button .svg-icon{ width: 16px; height: 16px; }
   pointer-events: none;
   animation: authGlowPulse 4s ease-in-out infinite alternate;
 }
+.auth-card::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(340px circle at var(--mx,50%) var(--my,0%), rgba(255,90,122,0.18), transparent 62%);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+.auth-card:hover::after{ opacity: 1; }
 @keyframes authGlowPulse{
   from{ opacity: .65; transform: translateX(-50%) scale(.95); }
   to{ opacity: 1; transform: translateX(-50%) scale(1.12); }
@@ -594,6 +614,8 @@ button .svg-icon{ width: 16px; height: 16px; }
   50%{ transform: translateY(-6px); }
 }
 .auth-title{
+  display: block;
+  text-align: center;
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -701,6 +723,21 @@ button .svg-icon{ width: 16px; height: 16px; }
   background: rgba(255,45,85,0.35);
   color: #fff;
 }
+
+/* ═══ VIEWER MODE (режим просмотра для обычных админов) ═══ */
+body.viewer-mode #syncStatus{ display: none; }
+body.viewer-mode .tab[data-tab="report"],
+body.viewer-mode #add,
+body.viewer-mode #editNormBtn,
+body.viewer-mode #toggleImport,
+body.viewer-mode .kick-btn,
+body.viewer-mode .copy-edit-btn,
+body.viewer-mode [data-arch-del],
+body.viewer-mode [data-arch-date],
+body.viewer-mode #createReport,
+body.viewer-mode #resetReport { display: none !important; }
+body.viewer-mode #rosterView select:disabled,
+body.viewer-mode #rosterView input:disabled{ opacity: .7; cursor: not-allowed; }
 
 @media(max-width: 720px){
   main{ padding: 32px 16px 70px; }
@@ -1319,6 +1356,12 @@ function isValidSteamId(v){
   return /^STEAM_[0-5]:[01]:\d+$/i.test(s) || /^7656119\d{10}$/.test(s) || /^\[U:1:\d+\]$/i.test(s);
 }
 function renderMention(v){ const id = normalizeId(v); return id ? `<@${id}>` : '@Не указан'; }
+function mentionFor(p){
+  const id = normalizeId(p && p.discordId);
+  if(id) return `<@${id}>`;
+  const nm = ((p && p.name) || '').trim();
+  return nm ? ('@' + nm) : '@Не указан';
+}
 function normalizeGrade(g){ const s = String(g||'').trim(); if(s === '2-' || s === '2+') return '2'; return s; }
 function todayDDMM(){ const d = new Date(); return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}`; }
 function formatReportsWord(n){
@@ -1505,6 +1548,7 @@ async function flushCloudSave(){
 function save(){
   writeLocalCache();
   if(booting) return;
+  if(window.__isAdmin === false) return; // режим просмотра не пишет в облако
   scheduleCloudSave();
 }
 function saveArchive(){ save(); }
@@ -1896,6 +1940,7 @@ function renderRoster(){
     container.innerHTML = '<div class="note">Список администраторов пуст. Нажмите «Добавить Администратора», чтобы добавить первого.</div>';
     return;
   }
+  const isAdmin = window.__isAdmin !== false;
   container.innerHTML = people.map((p,i)=>{
     const kind = leaveKind(p);
     const normMet = strictNormMet(p);
@@ -1906,7 +1951,8 @@ function renderRoster(){
     const discordDisplay = p.discordId ? esc(p.discordId) : '<span class="copy-placeholder">не указан</span>';
     const joinDisplay = p.joinDate ? esc(formatDateRu(p.joinDate)) : '<span class="copy-placeholder">не указана</span>';
     const daysHtml = p.joinDate ? renderDaysInStaff(p.joinDate) : '';
-    const copyTitle = 'Клик — скопировать · нажмите на карандаш, чтобы отредактировать';
+    const copyTitle = 'Клик — скопировать' + (isAdmin ? ' · нажмите на карандаш, чтобы отредактировать' : '');
+    const dis = isAdmin ? '' : 'disabled';
     return `
       <div class="person ${p.collapsed?'collapsed':''}" data-i="${i}" data-status="${statusKind}">
         <div class="personhead">
@@ -1921,7 +1967,7 @@ function renderRoster(){
           <div class="personhead-right">
             <span class="person-chevron" title="Нажмите на карточку, чтобы свернуть/развернуть"><svg class="svg-icon"><use href="#i-chevron"/></svg></span>
             <button type="button" class="rating-btn" data-i="${i}" title="Открыть в рейтинге"><svg class="svg-icon"><use href="#i-star"/></svg>Рейтинг</button>
-            <button type="button" class="danger kick-btn" data-i="${i}"><svg class="svg-icon"><use href="#i-user-x"/></svg>Выгнать</button>
+            ${isAdmin ? `<button type="button" class="danger kick-btn" data-i="${i}"><svg class="svg-icon"><use href="#i-user-x"/></svg>Выгнать</button>` : ''}
           </div>
         </div>
         <div class="person-body">
@@ -1932,7 +1978,7 @@ function renderRoster(){
                 <button type="button" class="copy-edit-btn" data-field="name" data-i="${i}" title="Редактировать"><svg class="svg-icon"><use href="#i-edit"/></svg></button>
               </div>
             </div>
-            <div class="field"><label><svg class="svg-icon"><use href="#i-rank"/></svg>Ранг</label><select data-k="role" data-i="${i}">
+            <div class="field"><label><svg class="svg-icon"><use href="#i-rank"/></svg>Ранг</label><select data-k="role" data-i="${i}" ${dis}>
               <option value="Модератор" ${p.role==='Модератор'?'selected':''}>Модератор</option>
               <option value="Оператор" ${p.role==='Оператор'?'selected':''}>Оператор</option>
               <option value="Администратор" ${p.role==='Администратор'?'selected':''}>Администратор</option>
@@ -1958,14 +2004,14 @@ function renderRoster(){
             </div>
             <div class="field leave-field"><label><svg class="svg-icon"><use href="#i-beach"/></svg>Отпуск / Мороз</label>
               <div class="leave-controls">
-                <select data-k="leaveType" data-i="${i}">
+                <select data-k="leaveType" data-i="${i}" ${dis}>
                   <option value="" ${!p.leaveType?'selected':''}>— нет —</option>
                   <option value="Мороз" ${p.leaveType==='Мороз'?'selected':''}>Мороз</option>
                   <option value="Отпуск" ${p.leaveType==='Отпуск'?'selected':''}>Отпуск</option>
                 </select>
-                <input data-k="leaveDate" data-i="${i}" value="${esc(p.leaveDate||'')}" placeholder="с ДД.ММ" maxlength="5">
+                <input data-k="leaveDate" data-i="${i}" value="${esc(p.leaveDate||'')}" placeholder="с ДД.ММ" maxlength="5" ${dis}>
                 <span class="date-sep">→</span>
-                <input data-k="leaveDateEnd" data-i="${i}" value="${esc(p.leaveDateEnd||'')}" placeholder="до ДД.ММ" maxlength="5">
+                <input data-k="leaveDateEnd" data-i="${i}" value="${esc(p.leaveDateEnd||'')}" placeholder="до ДД.ММ" maxlength="5" ${dis}>
               </div>
             </div>
           </div>
@@ -2059,6 +2105,7 @@ function render(){
 }
 
 function openCopyFieldEditor(copyRow, field, i){
+  if(window.__isAdmin === false) return;
   if(!copyRow || !people[i]) return;
   const valueSpan = copyRow.querySelector('.copy-value');
   if(!valueSpan) return;
@@ -2131,30 +2178,48 @@ function leaveTextForDiscord(){
   }).join('\n');
 }
 
+// ═══ СТРОГИЙ DISCORD-ТЕКСТ ОТЧЁТА ═══
 function generate(){
- const lines=['**Еженедельная норма следящих**',''];
- people.forEach(p=>{
-   const r=num(p.reports),t=num(p.tickets),credit=r*normConfig.creditPerReport;
-   const autoGrade=calcGrade(p);
-   const status=resolveNormStatus(p);
-   lines.push(`${renderMention(p.discordId)} (${p.name||'Имя не указано'} | ${p.steam||'Steam ID не указан'} | ${p.role||'Ранг не указан'}) ${r} ${r===1?'отчет':r>=5?'отчетов':'отчета'} / ${t} тикетов | - ${credit} тикетов от нормы | **${status}** [${autoGrade}]`);
- });
- const total=people.reduce((s,p)=>s+num(p.reports),0);
- const totalTickets=people.reduce((s,p)=>s+num(p.tickets),0);
- const leaveOut=leaveTextForDiscord();
- lines.push(
-   '',
-   `**Всего отчетов:** ${total} | **Всего тикетов:** ${totalTickets}`,
-   `**Отпуск / Мороз:**`,
-   leaveOut || LEAVE_EMPTY,
-   `**Дата:** ${todayDDMM()}`
- );
- const text = lines.join('\n');
- const out = $('#output');
- if(out) out.value = text;
- return text;
+  const lines = [];
+  lines.push('Еженедельная норма следящих');
+  lines.push('');
+
+  people.forEach(p => {
+    const r = num(p.reports), t = num(p.tickets);
+    const credit = r * normConfig.creditPerReport;
+    const grade = calcGrade(p);
+    const status = resolveNormStatus(p);
+    lines.push(`${mentionFor(p)} (${p.name || 'Имя не указано'} | ${p.steam || 'Steam ID не указан'} | ${p.role || 'Ранг не указан'}) ${r} ${formatReportsWord(r)} / ${t} тикетов | - ${credit} тикетов от нормы | **${status}** [${grade}]`);
+  });
+
+  const totalReports = people.reduce((s,p) => s + num(p.reports), 0);
+  lines.push(`Общее количество выполненных отчетов за неделю: __ ${totalReports} ${formatReportsWord(totalReports)} __.`);
+  lines.push('');
+  lines.push('Отпуск/Мороз');
+  lines.push('');
+
+  const leaveLines = people.filter(p => p && p.leaveType).map(p => {
+    const mention = mentionFor(p);
+    if (p.leaveDate && p.leaveDateEnd) return `${mention} - ${p.leaveType} с ${p.leaveDate} до ${p.leaveDateEnd}`;
+    if (p.leaveDate) return `${mention} - ${p.leaveType} с ${p.leaveDate}`;
+    return `${mention} - ${p.leaveType}`;
+  });
+  if (leaveLines.length) leaveLines.forEach(l => lines.push(l));
+  else lines.push('-');
+
+  lines.push('');
+  lines.push('||<@&1352012044404265051>||');
+  lines.push('');
+  lines.push('');
+  lines.push('> Неточность - В личку.');
+
+  const text = lines.join('\n');
+  const out = $('#output');
+  if (out) out.value = text;
+  return text;
 }
 
+// ═══ ПАРСЕР СТАРОГО/НОВОГО ОТЧЁТА ═══
 function parseDiscordReport(text){
   const lines = String(text||'').split(/\r?\n/).map(l=>l.trim());
   const peopleParsed = [];
@@ -2163,15 +2228,14 @@ function parseDiscordReport(text){
 
   for(const line of lines){
     if(!line) continue;
-    const totalM = line.match(/Всего\s+отч[её]тов:\s*\*?\*?(\d+)\*?\*?.*?Всего\s+тикетов:\s*\*?\*?(\d+)/i);
-    if(totalM){
-      totalReports = Number(totalM[1]);
-      totalTickets = Number(totalM[2]);
-      continue;
-    }
-    const pM = line.match(/^(?:<@!?(\d+)>|@\S+|\S+)\s*\(([^|)]+)\|\s*([^|)]+)\|\s*([^)]+)\)\s*(\d+)\s+\S+\s*\/\s*(\d+)\s+\S+(?:.*?\|.*?\*\*(.+?)\*\*\s*\[([^\]]+)\])?/i);
+    const totalM = line.match(/Общее\s+количество\s+выполненных\s+отч[её]тов\s+за\s+неделю:\s*_*\s*(\d+)/i);
+    if(totalM){ totalReports = Number(totalM[1]); continue; }
+    const oldTotalM = line.match(/Всего\s+отч[её]тов:\s*\*?\*?(\d+)\*?\*?.*?Всего\s+тикетов:\s*\*?\*?(\d+)/i);
+    if(oldTotalM){ totalReports = Number(oldTotalM[1]); totalTickets = Number(oldTotalM[2]); continue; }
+
+    const pM = line.match(/^(.*?)\(([^|()]+)\s*\|\s*([^|()]+)\s*\|\s*([^()]+)\)\s*(\d+)\s+\S+\s*\/\s*(\d+)\s+\S+\s*\|[^|]*\|\s*\*\*(.+?)\*\*\s*\[([^\]]+)\]/);
     if(pM){
-      const discordId = normalizeId(pM[1] || '');
+      const prefix = (pM[1]||'').trim();
       const name = pM[2].trim();
       const steam = pM[3].trim();
       const role = pM[4].trim();
@@ -2180,19 +2244,20 @@ function parseDiscordReport(text){
       const status = (pM[7] || '').trim();
       let grade = normalizeGrade((pM[8] || '').trim());
       if(!grade) grade = calcGradeNumbers(reports, tickets);
-      peopleParsed.push({ discordId, name, steam, role, reports, tickets, status, grade });
+      let discordId = '';
+      const idM = prefix.match(/<@!?(\d+)>/);
+      if(idM) discordId = idM[1];
+      peopleParsed.push({ discordId, name, steam, role, reports, tickets, status, grade, mention: prefix });
       continue;
     }
-    const lM = line.match(/^(?:<@!?(\d+)>|@\S+|\S+)\s*[—–-]\s*(Отпуск|Мороз)(?:\s+с\s+(\d{1,2}\.\d{1,2}))?(?:\s+до\s+(\d{1,2}\.\d{1,2}))?/i);
+
+    const lM = line.match(/^(.*?)\s*[-—–]\s*(Отпуск|Мороз)(?:\s+с\s+(\d{1,2}\.\d{1,2}))?(?:\s+до\s+(\d{1,2}\.\d{1,2}))?\s*$/);
     if(lM){
-      leaveEntries.push({
-        discordId: normalizeId(lM[1] || ''),
-        name: '',
-        steam: '',
-        type: lM[2],
-        date: lM[3] || '',
-        dateEnd: lM[4] || ''
-      });
+      const prefix = (lM[1]||'').trim();
+      let discordId = '';
+      const idM = prefix.match(/<@!?(\d+)>/);
+      if(idM) discordId = idM[1];
+      leaveEntries.push({ discordId, name: '', steam: '', mention: prefix, type: lM[2], date: lM[3] || '', dateEnd: lM[4] || '' });
     }
   }
   return { people: peopleParsed, leaveEntries, totalReports, totalTickets };
@@ -2202,6 +2267,7 @@ function findMatchingPerson(parsed){
   const id = normalizeId(parsed.discordId);
   const st = (parsed.steam||'').trim().toUpperCase();
   const nm = (parsed.name||'').trim().toLowerCase();
+  const mention = (parsed.mention||'').trim().toLowerCase();
   return people.find(p => {
     const pId = normalizeId(p.discordId);
     const pSt = (p.steam||'').trim().toUpperCase();
@@ -2209,6 +2275,7 @@ function findMatchingPerson(parsed){
     if(id && pId && id === pId) return true;
     if(st && pSt && st === pSt) return true;
     if(nm && pNm && nm === pNm) return true;
+    if(pNm && mention && mention.includes(pNm)) return true;
     return false;
   });
 }
@@ -2506,7 +2573,10 @@ function renderArchive(){
             <button type="button" data-arch-date="${idx}"><svg class="svg-icon"><use href="#i-calendar"/></svg>Изменить дату</button>
             <button type="button" class="danger" data-arch-del="${idx}"><svg class="svg-icon"><use href="#i-trash"/></svg>Удалить</button>
           </div>
-          <pre>${esc(a.text || '')}</pre>
+          <details class="permanent arch-text-details">
+            <summary>Показать Discord текст</summary>
+            <pre>${esc(a.text || '')}</pre>
+          </details>
         </div>
       </details>
     `;
@@ -2517,6 +2587,7 @@ function openModal(id){ const m = document.getElementById(id); if(m) m.style.dis
 function closeModal(id){ const m = document.getElementById(id); if(m) m.style.display = 'none'; }
 
 function openKickModal(i){
+  if(window.__isAdmin === false) return;
   if(!people[i]) return;
   kickIndex = i;
   const name = headerName(people[i], i);
@@ -2532,6 +2603,7 @@ function openKickModal(i){
 }
 
 function createWeeklyReport(){
+  if(window.__isAdmin === false) return;
   const text = generate();
   const now = new Date();
   const isoDate = isoDateOnly(getWeekMonday(now));
@@ -2585,6 +2657,7 @@ function bindEvents(){
   const addBtn = $('#add');
   if(addBtn){
     addBtn.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       $('#adminName').value = '';
       $('#adminRole').value = 'Администратор';
       $('#adminSteam').value = '';
@@ -2601,6 +2674,7 @@ function bindEvents(){
   const adminSave = $('#adminSave');
   if(adminSave){
     adminSave.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       const name = $('#adminName').value.trim();
       const role = $('#adminRole').value;
       const steam = sanitizeSteamInput($('#adminSteam').value.trim());
@@ -2639,6 +2713,7 @@ function bindEvents(){
   const kickNext = $('#kickNext');
   if(kickNext){
     kickNext.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       const reason = $('#kickReasonInput').value.trim();
       if(!reason){ showToast('Укажите причину выгона', true); return; }
       if(kickIndex < 0 || !people[kickIndex]) return;
@@ -2654,6 +2729,7 @@ function bindEvents(){
   const kickConfirm = $('#kickConfirm');
   if(kickConfirm){
     kickConfirm.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       if(kickIndex < 0 || !people[kickIndex]) return;
       const name = headerName(people[kickIndex], kickIndex);
       people.splice(kickIndex, 1);
@@ -2668,6 +2744,7 @@ function bindEvents(){
   const editNormBtn = $('#editNormBtn');
   if(editNormBtn){
     editNormBtn.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       $('#normMinReports').value = normConfig.minReports;
       $('#normBase').value = normConfig.baseNorm;
       $('#normCredit').value = normConfig.creditPerReport;
@@ -2679,6 +2756,7 @@ function bindEvents(){
   const normSave = $('#normSave');
   if(normSave){
     normSave.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       const minR = Number($('#normMinReports').value);
       const base = Number($('#normBase').value);
       const credit = Number($('#normCredit').value);
@@ -2704,6 +2782,7 @@ function bindEvents(){
   const archDateSave = $('#archiveDateSave');
   if(archDateSave){
     archDateSave.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       const val = $('#archiveDateInput').value;
       if(!val || archiveDateEditIdx < 0 || !archive[archiveDateEditIdx]) return;
       const dt = new Date(val + 'T12:00:00');
@@ -2736,6 +2815,7 @@ function bindEvents(){
       const editBtn = e.target.closest('.copy-edit-btn');
       if(editBtn){
         e.stopPropagation();
+        if(window.__isAdmin === false) return;
         const row = editBtn.closest('.copy-row');
         openCopyFieldEditor(row, editBtn.dataset.field, Number(editBtn.dataset.i));
         return;
@@ -2756,6 +2836,7 @@ function bindEvents(){
       const kickBtn = e.target.closest('.kick-btn');
       if(kickBtn){
         e.stopPropagation();
+        if(window.__isAdmin === false) return;
         openKickModal(Number(kickBtn.dataset.i));
         return;
       }
@@ -2780,7 +2861,7 @@ function bindEvents(){
           const i = Number(card.dataset.i);
           card.classList.toggle('collapsed');
           if(people[i]) people[i].collapsed = card.classList.contains('collapsed');
-          save();
+          if(window.__isAdmin !== false) save();
         }
         return;
       }
@@ -2791,12 +2872,13 @@ function bindEvents(){
           card.classList.toggle('collapsed');
           const i = Number(card.dataset.i);
           if(people[i]) people[i].collapsed = card.classList.contains('collapsed');
-          save();
+          if(window.__isAdmin !== false) save();
         }
       }
     });
 
     rosterView.addEventListener('change', (e) => {
+      if(window.__isAdmin === false) return;
       const sel = e.target.closest('select[data-k]');
       if(!sel) return;
       const i = Number(sel.dataset.i);
@@ -2829,6 +2911,7 @@ function bindEvents(){
     });
 
     rosterView.addEventListener('input', (e) => {
+      if(window.__isAdmin === false) return;
       const inp = e.target.closest('input[data-k="leaveDate"], input[data-k="leaveDateEnd"]');
       if(!inp) return;
       const i = Number(inp.dataset.i);
@@ -2849,6 +2932,7 @@ function bindEvents(){
   const peopleEl = $('#people');
   if(peopleEl){
     peopleEl.addEventListener('input', (e) => {
+      if(window.__isAdmin === false) return;
       const inp = e.target.closest('input.num-input[data-k]');
       if(!inp) return;
       const i = Number(inp.dataset.i);
@@ -2869,6 +2953,7 @@ function bindEvents(){
   const resetBtn = $('#resetReport');
   if(resetBtn){
     resetBtn.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       reportCreated = false;
       updateReportVisibility();
       showToast('Отчёт сброшен. Изменения сохранены в составе.');
@@ -2905,6 +2990,7 @@ function bindEvents(){
   const toggleImport = $('#toggleImport');
   if(toggleImport){
     toggleImport.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       const box = $('#importBox');
       const open = box.style.display === 'none';
       box.style.display = open ? '' : 'none';
@@ -2924,6 +3010,7 @@ function bindEvents(){
   const importBtn = $('#importBtn');
   if(importBtn){
     importBtn.addEventListener('click', () => {
+      if(window.__isAdmin === false) return;
       const text = $('#importText').value.trim();
       const dateStr = $('#importDate').value;
       const st = $('#importStatus');
@@ -2950,6 +3037,14 @@ function bindEvents(){
 
   const archiveEl = $('#archive');
   if(archiveEl){
+    archiveEl.addEventListener('toggle', (e) => {
+      const d = e.target;
+      if(d && d.classList && d.classList.contains('arch-text-details')){
+        const sum = d.querySelector('summary');
+        if(sum) sum.textContent = d.open ? 'Скрыть Discord текст' : 'Показать Discord текст';
+      }
+    }, true);
+
     archiveEl.addEventListener('click', (e) => {
       const copyA = e.target.closest('[data-arch-copy]');
       if(copyA){
@@ -2961,6 +3056,7 @@ function bindEvents(){
       const delA = e.target.closest('[data-arch-del]');
       if(delA){
         e.preventDefault();
+        if(window.__isAdmin === false) return;
         const idx = Number(delA.dataset.archDel);
         if(archive[idx]){
           archive.splice(idx, 1);
@@ -2974,6 +3070,7 @@ function bindEvents(){
       const dateA = e.target.closest('[data-arch-date]');
       if(dateA){
         e.preventDefault();
+        if(window.__isAdmin === false) return;
         archiveDateEditIdx = Number(dateA.dataset.archDate);
         const a = archive[archiveDateEditIdx];
         if(a){
@@ -3010,6 +3107,28 @@ function startApp(){
   const params = new URLSearchParams(location.search);
   const authScreen = document.getElementById('authScreen');
   const appRoot = document.getElementById('appRoot');
+
+  // Курсорное свечение + лёгкий 3D-наклон карточки
+  if(authScreen){
+    authScreen.addEventListener('pointermove', (e) => {
+      const card = authScreen.querySelector('.auth-card');
+      if(!card) return;
+      const r = card.getBoundingClientRect();
+      if(!r.width || !r.height) return;
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty('--ry', (px * 5).toFixed(2) + 'deg');
+      card.style.setProperty('--rx', (-py * 5).toFixed(2) + 'deg');
+      card.style.setProperty('--mx', ((px + 0.5) * 100).toFixed(1) + '%');
+      card.style.setProperty('--my', ((py + 0.5) * 100).toFixed(1) + '%');
+    });
+    authScreen.addEventListener('pointerleave', () => {
+      const card = authScreen.querySelector('.auth-card');
+      if(!card) return;
+      card.style.setProperty('--rx','0deg');
+      card.style.setProperty('--ry','0deg');
+    });
+  }
 
   function showLogin(denied, failed){
     if(appRoot) appRoot.style.display = 'none';
@@ -3053,6 +3172,22 @@ function startApp(){
     const failed = params.get('auth') === 'failed';
     showLogin(denied, failed);
     return;
+  }
+
+  // Роль
+  window.__isAdmin = !!user.isAdmin;
+  if(!user.isAdmin){
+    document.body.classList.add('viewer-mode');
+    const sub = document.querySelector('.sub');
+    if(sub){
+      const chip = document.createElement('span');
+      chip.className = 'sync-status viewer-chip';
+      chip.style.color = 'var(--warn)';
+      chip.style.borderColor = 'rgba(255,214,10,0.25)';
+      chip.style.background = 'rgba(255,214,10,0.06)';
+      chip.textContent = '👁 Режим просмотра';
+      sub.appendChild(chip);
+    }
   }
 
   startApp();
