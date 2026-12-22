@@ -9,7 +9,7 @@
     "express": "^4.19.2",
     "express-session": "^1.18.0",
     "passport": "^0.7.0",
-    "@dessly/passport-steam": "^3.0.24",
+    "passport-steam": "^1.0.18",
     "dotenv": "^16.4.5"
   },
   "engines": {
