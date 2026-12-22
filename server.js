@@ -39,10 +39,16 @@ function toSteamId64(steam) {
   if (!steam) return null;
   const s = String(steam).trim();
   if (/^7656119\d{10}$/.test(s)) return s;
+
   let m = s.match(/^STEAM_[0-5]:([01]):(\d+)$/i);
   if (m) return String(76561197960265728n + BigInt(parseInt(m[2], 10) * 2 + parseInt(m[1], 10)));
+
   m = s.match(/^\[U:1:(\d+)\]$/i);
   if (m) return String(76561197960265728n + BigInt(m[1]));
+
+  m = s.match(/steamcommunity\.com\/profiles\/(\d{17})/i);
+  if (m) return m[1];
+
   return null;
 }
 
@@ -69,6 +75,15 @@ async function putData(record) {
 }
 
 async function isAllowed(steamId64) {
+  // 1) Разрешаем ID из переменной ADMIN_STEAM_ID (через запятую, любой формат)
+  if (process.env.ADMIN_STEAM_ID) {
+    const admins = process.env.ADMIN_STEAM_ID
+      .split(',')
+      .map(x => toSteamId64(x))
+      .filter(Boolean);
+    if (admins.includes(steamId64)) return true;
+  }
+
   try {
     const data = await fetchData();
     const people = data?.people || [];
@@ -90,10 +105,16 @@ app.get('/auth/steam', passport.authenticate('steam'));
 app.get('/auth/steam/return',
   passport.authenticate('steam', { failureRedirect: '/?auth=failed' }),
   async (req, res) => {
-    const ok = await isAllowed(req.user.steamId);
+    const sid = req.user.steamId;
+    const ok = await isAllowed(sid);
     if (!ok) {
+      console.log('AUTH DENIED. SteamID64:', sid, 'Profile:', req.user.profile?.displayName);
+      try {
+        const data = await fetchData();
+        console.log('Roster steam values:', JSON.stringify((data?.people || []).map(p => ({ name: p.name, steam: p.steam, parsed: toSteamId64(p.steam) }))));
+      } catch (e) {}
       req.logout(() => {});
-      return res.redirect('/?auth=denied');
+      return res.redirect('/?auth=denied&sid=' + encodeURIComponent(sid));
     }
     res.redirect('/?auth=ok');
   }
