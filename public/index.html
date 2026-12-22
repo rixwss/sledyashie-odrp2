@@ -1,0 +1,2931 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Отдел Следящие | ОДРП#2</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg: #000000;
+  --text: #f5f5f7;
+  --text-soft: #b4b4bb;
+  --muted: #8a8a90;
+  --line: rgba(255,255,255,0.08);
+  --line-soft: rgba(255,255,255,0.05);
+  --line-strong: rgba(255,255,255,0.14);
+  --panel: rgba(255,255,255,0.03);
+  --panel-2: rgba(255,255,255,0.055);
+  --panel-3: rgba(255,255,255,0.09);
+  --accent: #ff2d55;
+  --accent-bright: #ff5a7a;
+  --accent-dim: #ff8fa8;
+  --accent-glow: rgba(255,45,85,0.35);
+  --good: #30d158;
+  --bad: #ff453a;
+  --frost: #64d2ff;
+  --vacation: #bf5af2;
+  --warn: #ffd60a;
+  --orange: #ff9f0a;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1000px 500px at 50% -150px, rgba(255,45,85,0.10), transparent 65%),
+    radial-gradient(700px 400px at 90% 100%, rgba(191,90,242,0.05), transparent 70%),
+    #000;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  letter-spacing: -0.005em;
+}
+::selection{background: rgba(255,45,85,0.4); color:#fff}
+main{max-width: 1040px; margin: 0 auto; padding: 48px 22px 90px}
+
+.svg-icon{
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.15em;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+h1{ font-size: clamp(28px, 5vw, 44px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.05; margin: 0 0 12px; color: var(--text); text-align: center; }
+.h1-sep{ color: rgba(255,255,255,0.2); font-weight: 300; margin: 0 4px; }
+.h1-accent{ background: linear-gradient(135deg, #ff2d55 0%, #ff85a1 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.sub{ color: var(--muted); font-size: 14px; margin: 0 0 26px; letter-spacing: -0.005em; display:flex; align-items:center; justify-content:center; gap:10px; }
+
+.sync-status{ display:inline-flex; align-items:center; gap:6px; padding:3px 12px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid var(--line-soft); background:rgba(255,255,255,0.03); color:var(--muted); vertical-align:middle; }
+.sync-status .sync-dot{ width:7px; height:7px; border-radius:50%; background: currentColor; display:inline-block; }
+.sync-status.saved{ color: var(--good); border-color: rgba(48,209,88,0.25); background: rgba(48,209,88,0.08); }
+.sync-status.loading, .sync-status.pending, .sync-status.saving{ color: var(--warn); border-color: rgba(255,214,10,0.25); background: rgba(255,214,10,0.06); }
+.sync-status.error{ color: var(--bad); border-color: rgba(255,69,58,0.3); background: rgba(255,69,58,0.08); }
+
+.panel{ background: linear-gradient(180deg, rgba(255,255,255,0.032) 0%, rgba(255,255,255,0.012) 100%); border: 1px solid var(--line-soft); border-radius: 24px; padding: 24px; margin: 18px 0; transition: border-color .3s, background .3s; }
+.panel:hover{ border-color: var(--line); }
+
+h2{ font-size: 20px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; margin: 0 0 18px; display: flex; align-items: center; gap: 10px; color: var(--text); }
+.h2-icon{ display:inline-flex; align-items:center; justify-content:center; color: var(--accent-bright); filter: drop-shadow(0 0 10px rgba(255,45,85,0.45)); }
+.h2-icon .svg-icon{ width: 20px; height: 20px; }
+
+/* Apple-style segmented tabs */
+.tabs{
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  margin: 0 auto 32px;
+  width: fit-content;
+  max-width: 100%;
+  background: rgba(28,28,30,0.78);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.tab{
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: rgba(235,235,245,0.58);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background .22s cubic-bezier(.4,0,.2,1), color .22s, box-shadow .22s, transform .15s;
+  min-width: 0;
+  box-shadow: none;
+}
+.tab:hover{
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.92);
+  border: none;
+  transform: none;
+}
+.tab:active{ transform: scale(0.97); }
+.tab.active{
+  background: linear-gradient(180deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.09) 100%);
+  color: #fff;
+  border: none;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.22), 0 0 0 0.5px rgba(255,255,255,0.14);
+  transform: none;
+}
+.tab-icon{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  opacity: 0.85;
+}
+.tab-icon .svg-icon{ width: 16px; height: 16px; stroke-width: 1.9; }
+.tab.active .tab-icon{
+  opacity: 1;
+  color: var(--accent-bright);
+  filter: drop-shadow(0 0 7px rgba(255,45,85,.55));
+}
+.tab-label{
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.tab-badge{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: linear-gradient(135deg, #ff2d55, #ff5a7a);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(255,45,85,0.45);
+}
+.tab-content{ display: none; }
+.tab-content.active{ display: block; animation: fadeInUp .32s cubic-bezier(.4,0,.2,1); }
+@keyframes fadeInUp{ from{ opacity: 0; transform: translateY(8px); } to{ opacity: 1; transform: translateY(0); } }
+
+label{ font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: -0.005em; }
+.grid{ display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+.field{ display: flex; flex-direction: column; gap: 8px; }
+.field.wide{ grid-column: span 2; }
+input, select, textarea{
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 15px;
+  min-width: 0;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+input:hover, select:hover, textarea:hover{ border-color: var(--line-strong); }
+input:focus, select:focus, textarea:focus{ outline: none; border-color: var(--accent); background: rgba(255,45,85,0.06); box-shadow: 0 0 0 4px rgba(255,45,85,0.15); }
+input.invalid, select.invalid{ border-color: var(--bad) !important; box-shadow: 0 0 0 3px rgba(255,69,58,0.18) !important; background: rgba(255,69,58,0.06) !important; }
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance: none; margin: 0; }
+input[type="number"]{ -moz-appearance: textfield; }
+textarea{ min-height: 300px; resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.65; }
+
+button{ border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,0.05); color: var(--text); padding: 10px 18px; font: inherit; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; transition: all .2s cubic-bezier(.4,0,.2,1); white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+button:hover{ background: rgba(255,255,255,0.09); border-color: var(--line-strong); transform: translateY(-1px); }
+button:active{ transform: scale(0.97); }
+button.primary{ background: linear-gradient(135deg, #ff2d55 0%, #ff5a7a 100%); border-color: rgba(255,45,85,0.5); color: #fff; box-shadow: 0 4px 16px rgba(255,45,85,0.35), inset 0 1px 0 rgba(255,255,255,0.2); }
+button.primary:hover{ background: linear-gradient(135deg, #ff375f 0%, #ff708c 100%); box-shadow: 0 6px 24px rgba(255,45,85,0.45), inset 0 1px 0 rgba(255,255,255,0.25); transform: translateY(-1px); }
+button.danger{ color: #ff8a96; border-color: rgba(255,69,58,0.25); background: rgba(255,69,58,0.06); }
+button.danger:hover{ background: rgba(255,69,58,0.16); border-color: rgba(255,69,58,0.45); color: #ff5a5a; }
+button.rating-btn{ color: var(--accent-bright); border-color: rgba(255,45,85,0.3); background: rgba(255,45,85,0.08); }
+button.rating-btn:hover{ background: rgba(255,45,85,0.16); border-color: rgba(255,45,85,0.5); color: #fff; }
+button .svg-icon{ width: 16px; height: 16px; }
+.actions{ display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* Mini stats in Roster */
+.roster-stats{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.roster-stat{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.02) 100%);
+  border: 1px solid var(--line-soft);
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+}
+.roster-stat:hover{
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.roster-stat-icon{
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.roster-stat-icon.total{
+  background: rgba(255,45,85,0.14);
+  color: var(--accent-bright);
+  border: 1px solid rgba(255,45,85,0.22);
+}
+.roster-stat-icon.vacation{
+  background: rgba(191,90,242,0.14);
+  color: var(--vacation);
+  border: 1px solid rgba(191,90,242,0.22);
+}
+.roster-stat-icon.frost{
+  background: rgba(100,210,255,0.14);
+  color: var(--frost);
+  border: 1px solid rgba(100,210,255,0.22);
+}
+.roster-stat-icon .svg-icon{ width: 20px; height: 20px; }
+.roster-stat-body{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.roster-stat-value{
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.roster-stat-label{ font-size: 12.5px; color: var(--muted); line-height: 1.25; }
+
+.section-collapse-toggle{ width: 28px; height: 28px; padding: 0; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); color: var(--muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .2s; }
+.section-collapse-toggle:hover{ background: rgba(255,255,255,0.09); color: var(--text); border-color: var(--line-strong); transform: none; }
+.section-collapse-toggle .svg-icon{ width: 14px; height: 14px; }
+.panel.collapsible.collapsed .section-collapse-toggle{ transform: rotate(-90deg); }
+.panel.collapsible.collapsed .panel-body{ display: none; }
+.panel.collapsible.collapsed .panel-head{ margin-bottom: 0; }
+
+.copy-edit-btn{ width: 28px; height: 28px; padding: 0; background: transparent; border: none; border-radius: 7px; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0.55; transition: all .2s; flex-shrink: 0; }
+.copy-edit-btn .svg-icon{ width: 14px; height: 14px; }
+.copy-edit-btn:hover{ opacity: 1; background: rgba(255,45,85,0.15); color: var(--accent-bright); transform: none; }
+.modal-close{ width: 32px; height: 32px; padding: 0; background: transparent; border: none; border-radius: 50%; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .2s; }
+.modal-close .svg-icon{ width: 16px; height: 16px; }
+.modal-close:hover{ background: rgba(255,255,255,0.08); color: var(--text); transform: none; }
+
+.panel-head{ display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.panel-head-left{ display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.person{ position: relative; border: 1px solid var(--line-soft); border-radius: 20px; padding: 16px 20px; margin: 14px 0; background: linear-gradient(180deg, rgba(255,255,255,0.026) 0%, rgba(255,255,255,0.01) 100%); transition: all .3s cubic-bezier(.4,0,.2,1); overflow: hidden; cursor: pointer; }
+.person-body{ cursor: default; }
+.personhead{ cursor: pointer; }
+.person::before{ content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 2px; background: var(--muted); opacity: 0.35; transition: all .3s; }
+.person[data-status="ok"]::before{ background: var(--good); opacity: 1; }
+.person[data-status="no"]::before{ background: var(--bad); opacity: 1; }
+.person[data-status="frost"]::before{ background: var(--frost); opacity: 1; }
+.person[data-status="vacation"]::before{ background: var(--vacation); opacity: 1; }
+.person:hover{ border-color: var(--line-strong); background: linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.015) 100%); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+.person[data-status="frost"]{ background: radial-gradient(600px 200px at 0% 0%, rgba(100,210,255,0.08), transparent 70%), linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.008) 100%); }
+.person[data-status="vacation"]{ background: radial-gradient(600px 200px at 0% 0%, rgba(191,90,242,0.08), transparent 70%), linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.008) 100%); }
+.person:not(.collapsed){ border-color: var(--line); box-shadow: 0 6px 24px rgba(0,0,0,0.28); }
+.person.collapsed{ padding: 12px 20px; }
+.person.collapsed:hover{ border-color: var(--line-strong); }
+.person.collapsed .personhead{ padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+.person.collapsed .person-body{ display: none; }
+
+.personhead{ display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line-soft); flex-wrap: wrap; }
+.personhead-left{ display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; flex-wrap: wrap; }
+.personhead-right{ display: flex; align-items: center; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+.person-chevron{ display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: var(--muted); opacity: .65; transform: rotate(-90deg); transition: transform .25s cubic-bezier(.4,0,.2,1), color .25s, opacity .25s; flex-shrink: 0; }
+.person-chevron .svg-icon{ width: 16px; height: 16px; }
+.person:not(.collapsed) .person-chevron{ transform: rotate(0deg); color: var(--accent-bright); opacity: 1; }
+.person.collapsed:hover .person-chevron{ color: var(--text); opacity: 1; }
+
+.avatar{ width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; flex-shrink: 0; background: linear-gradient(135deg, #3a3a3f 0%, #2a2a30 100%); color: #fff; border: 2px solid rgba(255,255,255,0.1); letter-spacing: 0.5px; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+.person[data-status="ok"] .avatar{ background: linear-gradient(135deg, #30d158, #248a3d); border-color: rgba(48,209,88,0.5); }
+.person[data-status="no"] .avatar{ background: linear-gradient(135deg, #ff453a, #c1272d); border-color: rgba(255,69,58,0.5); }
+.person[data-status="frost"] .avatar{ background: linear-gradient(135deg, #64d2ff, #3a9ac0); border-color: rgba(100,210,255,0.5); }
+.person[data-status="vacation"] .avatar{ background: linear-gradient(135deg, #bf5af2, #8b3fc4); border-color: rgba(191,90,242,0.5); }
+
+.person-name-wrap{ display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 0 1 auto; }
+.person-name-wrap strong{ font-size: 16px; font-weight: 600; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.person-name-wrap .person-role-hint{ font-size: 12px; color: var(--muted); line-height: 1.2; }
+
+.copy-row{ display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.035); border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px 12px; min-height: 44px; cursor: pointer; transition: all .2s; position: relative; }
+.copy-row:hover{ border-color: rgba(255,45,85,0.35); background: rgba(255,45,85,0.04); }
+.copy-row.copied{ animation: copyFlash .6s ease-in-out; }
+@keyframes copyFlash{ 0%,100%{ border-color: var(--line-soft); } 40%{ border-color: var(--good); background: rgba(48,209,88,0.12); } }
+.copy-value{ flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text); font-weight: 500; }
+.copy-value.mono{ font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; }
+.copy-placeholder{ color: rgba(255,255,255,0.28); font-style: italic; font-family: inherit; font-weight: 400; }
+.copy-edit-input{ flex: 1; min-width: 0; padding: 8px 10px; font-size: 14px; background: #0a0a0c; border: 1px solid var(--accent); border-radius: 8px; color: var(--text); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.copy-edit-input:focus{ outline: none; box-shadow: 0 0 0 3px rgba(255,45,85,0.25); }
+
+.card-grid{ display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 18px; }
+.card-grid .field{ display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card-grid .field label{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.card-grid .field label .svg-icon{ width: 14px; height: 14px; color: var(--accent-bright); opacity: .85; }
+
+.leave-field{ padding: 12px 14px 14px; background: rgba(255,255,255,0.025); border: 1px solid var(--line-soft); border-radius: 14px; transition: all .3s; }
+.leave-field > label{ color: var(--muted); }
+.person[data-status="frost"] .leave-field{ background: rgba(100,210,255,0.06); border-color: rgba(100,210,255,0.2); }
+.person[data-status="vacation"] .leave-field{ background: rgba(191,90,242,0.06); border-color: rgba(191,90,242,0.2); }
+.leave-controls{ display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap; margin-top: 2px; }
+.leave-controls select{ flex: 1; min-width: 110px; padding: 9px 12px; }
+.leave-controls input{ width: 86px; flex-shrink: 0; text-align: center; padding: 9px 6px; }
+.leave-controls .date-sep{ display: flex; align-items: center; color: var(--muted); font-size: 14px; flex-shrink: 0; padding: 0 2px; }
+
+.days-in-staff{ font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+.days-in-staff.days-new{ color: var(--accent-bright); }
+.days-in-staff.days-mid{ color: var(--good); }
+.days-in-staff.days-old{ color: var(--warn); }
+
+.leave-badge{ display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.01em; }
+.leave-badge .svg-icon{ width: 13px; height: 13px; }
+.leave-badge.frost{ background: rgba(100,210,255,0.15); color: var(--frost); border: 1px solid rgba(100,210,255,0.3); }
+.leave-badge.vacation{ background: rgba(191,90,242,0.15); color: var(--vacation); border: 1px solid rgba(191,90,242,0.3); }
+
+.norm-cards{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.norm-card{ background: linear-gradient(160deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012)); border: 1px solid var(--line-soft); border-radius: 18px; padding: 20px 18px 18px; display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; transition: all .3s cubic-bezier(.4,0,.2,1); }
+.norm-card::before{ content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,45,85,0.6), transparent); opacity: 0; transition: opacity .3s; }
+.norm-card:hover{ border-color: rgba(255,45,85,0.3); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.norm-card:hover::before{ opacity: 1; }
+.norm-card-icon{ display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex-shrink: 0; color: var(--accent-bright); filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4)); }
+.norm-card-icon .svg-icon{ width: 26px; height: 26px; }
+.norm-card-body{ display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.norm-card-value{ display: flex; align-items: baseline; gap: 4px; font-size: 34px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; color: var(--text); }
+.norm-card-label{ font-size: 13px; color: var(--muted); line-height: 1.3; letter-spacing: -0.005em; }
+.norm-display{ padding: 0 2px; user-select: none; color: var(--text); }
+.norm-input{ font-size: 28px; font-weight: 700; width: 84px; padding: 2px 8px; background: #0a0a0c; color: var(--text); border: 1px solid var(--accent); border-radius: 8px; letter-spacing: -0.02em; }
+.norm-input:focus{ outline: none; box-shadow: 0 0 0 3px rgba(255,45,85,0.25); }
+
+.report-placeholder{ padding: 52px 24px; text-align: center; background: radial-gradient(circle at 50% 0%, rgba(255,45,85,0.09), transparent 60%), rgba(255,255,255,0.015); border: 1px dashed rgba(255,255,255,0.1); border-radius: 20px; transition: all .3s; }
+.report-placeholder:hover{ border-color: rgba(255,45,85,0.35); background: radial-gradient(circle at 50% 0%, rgba(255,45,85,0.13), transparent 60%), rgba(255,255,255,0.02); }
+.placeholder-icon{ display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: 0 auto 14px; color: var(--accent-bright); filter: drop-shadow(0 0 18px rgba(255,45,85,.45)); }
+.placeholder-icon .svg-icon{ width: 48px; height: 48px; }
+.placeholder-title{ font-size: 18px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; color: var(--text); }
+.placeholder-text{ font-size: 14px; color: var(--muted); margin: 0 auto 22px; max-width: 460px; line-height: 1.55; }
+.create-report-btn{ font-size: 16px; padding: 15px 32px; }
+
+.archive-table-wrap{ overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 16px; border: 1px solid var(--line-soft); background: rgba(255,255,255,0.015); }
+.archive-table{ width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+.archive-table.wide{ min-width: 920px; }
+.archive-table.people-table{ min-width: 780px; }
+.archive-table th{ text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); background: rgba(255,255,255,0.02); white-space: nowrap; }
+.archive-table th .th-label{ display: inline-flex; align-items: center; gap: 5px; }
+.archive-table th .svg-icon{ width: 14px; height: 14px; color: var(--accent-bright); opacity: .85; }
+.archive-table th.num, .archive-table td.num{ text-align: right; font-variant-numeric: tabular-nums; }
+.archive-table td{ padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.035); vertical-align: middle; }
+.archive-table tbody tr:last-child td{ border-bottom: none; }
+.archive-table tbody tr{ transition: background .15s; }
+.archive-table tbody tr:hover{ background: rgba(255,255,255,0.025); }
+
+.archive-table tbody tr.highlight-row td{
+  background: rgba(255,45,85,0.14);
+  animation: rowHighlightPulse 1.4s ease-in-out 1;
+}
+.archive-table tbody tr.highlight-row td:first-child{
+  box-shadow: inset 3px 0 0 var(--accent-bright);
+}
+@keyframes rowHighlightPulse{
+  0%,100%{ background: rgba(255,45,85,0.14); }
+  50%{ background: rgba(255,45,85,0.25); }
+}
+
+.people-table thead th{ color: var(--accent-bright); background: rgba(255,45,85,0.05); border-bottom: 1px solid rgba(255,45,85,0.16); }
+.people-table td.num{ width: 110px; }
+.num-input{ width: 78px; text-align: center; padding: 8px 8px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font-variant-numeric: tabular-nums; transition: border-color .15s, box-shadow .15s; }
+.num-input:hover{ border-color: var(--line-strong); }
+.num-input:focus{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,45,85,0.2); }
+
+.emp-name{ font-weight: 600; letter-spacing: -0.01em; }
+.emp-steam{ font-size: 11px; color: var(--muted); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; margin-top: 2px; line-height: 1.25; }
+.archive-table th.sortable{ cursor: pointer; user-select: none; transition: color .2s; }
+.archive-table th.sortable:hover{ color: var(--text); background: rgba(255,255,255,0.03); }
+.sort-arrow{ display: inline-block; margin-left: 4px; font-size: 10px; opacity: 0.7; }
+
+.grade-badge{ display: inline-block; padding: 3px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; min-width: 38px; text-align: center; letter-spacing: -0.01em; }
+.grade-badge.good{ background: rgba(48,209,88,0.18); color: var(--good); }
+.grade-badge.mid{ background: rgba(255,214,10,0.18); color: var(--warn); }
+.grade-badge.low{ background: rgba(255,159,10,0.18); color: var(--orange); }
+.grade-badge.bad{ background: rgba(255,69,58,0.18); color: var(--bad); }
+.grade-badge.leave{ background: rgba(191,90,242,0.18); color: var(--vacation); }
+
+.status-tag{ font-size: 12.5px; white-space: nowrap; font-weight: 500; }
+.status-tag.ok{ color: var(--good); }
+.status-tag.no{ color: var(--bad); }
+.status-tag.leave{ color: var(--vacation); }
+.status-tag.frost{ color: var(--frost); }
+.status-tag.vacation{ color: var(--vacation); }
+
+.archive-footer{ display: flex; gap: 28px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 13px; align-items: baseline; }
+.archive-footer .note{ margin-right: 8px; color: var(--muted); font-size: 12px; }
+.archive-footer b{ font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+
+.archive-controls{
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.archive-controls select{ min-width: 170px; }
+@media(max-width: 600px){
+  .archive-controls{ grid-template-columns: 1fr; }
+}
+
+.archive-entry{ background: rgba(255,255,255,0.02); border: 1px solid var(--line-soft); border-radius: 16px; padding: 14px 18px; margin: 12px 0; transition: all .25s; }
+.archive-entry:hover{ border-color: var(--line-strong); }
+.archive-entry[open]{ border-color: rgba(255,45,85,0.3); background: linear-gradient(180deg, rgba(255,45,85,0.025), rgba(255,255,255,0.01)); }
+.archive-entry summary{ cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; list-style: none; padding: 4px 0; }
+.archive-entry summary::-webkit-details-marker{ display: none; }
+.archive-entry summary::before{ content: '▸'; color: var(--muted); font-size: 14px; transition: transform .2s, color .2s; flex-shrink: 0; }
+.archive-entry[open] summary::before{ transform: rotate(90deg); color: var(--accent-bright); }
+.archive-title{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; flex: 1; }
+.archive-title .week-label{ font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+.archive-title .week-icon{ display: inline-flex; align-items: center; justify-content: center; color: var(--muted); opacity: .8; }
+.archive-title .week-icon .svg-icon{ width: 15px; height: 15px; }
+.archive-badge{ display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.5; }
+.archive-badge.import{ background: rgba(191,90,242,0.18); color: var(--vacation); }
+.archive-badge.saved{ background: rgba(48,209,88,0.18); color: var(--good); }
+.archive-meta{ display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); align-items: center; }
+.archive-meta .meta-pill{ display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.archive-meta .meta-pill .svg-icon{ width: 14px; height: 14px; color: var(--muted); opacity: .8; }
+.archive-meta .meta-pill b{ color: var(--text-soft); font-weight: 600; }
+.archive-meta .archive-date{ white-space: nowrap; opacity: 0.7; font-size: 12px; }
+.archive-entry > .archive-body{ margin-top: 16px; }
+.archive-entry pre{ white-space: pre-wrap; word-wrap: break-word; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; line-height: 1.6; margin: 12px 0 0; background: #0a0a0c; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-soft); color: var(--text-soft); }
+
+.import-box{ margin: 12px 0; padding: 18px; border: 1px dashed var(--line); border-radius: 16px; background: rgba(255,255,255,0.015); }
+.import-box .field{ margin-bottom: 12px; }
+.import-status{ margin-top: 10px; font-size: 13px; min-height: 18px; }
+.import-status.ok{ color: var(--good); }
+.import-status.err{ color: var(--bad); }
+
+.avg-kpi-grid{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 22px; }
+.avg-kpi{ background: linear-gradient(160deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012)); border: 1px solid var(--line-soft); border-radius: 18px; padding: 18px; display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; transition: all .3s cubic-bezier(.4,0,.2,1); }
+.avg-kpi::before{ content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,45,85,0.6), transparent); opacity: 0; transition: opacity .3s; }
+.avg-kpi:hover{ border-color: rgba(255,45,85,0.3); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.avg-kpi:hover::before{ opacity: 1; }
+.avg-kpi-icon{ display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex-shrink: 0; color: var(--accent-bright); filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4)); }
+.avg-kpi-icon .svg-icon{ width: 26px; height: 26px; }
+.avg-kpi-body{ display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.avg-kpi-value{ font-size: 26px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avg-kpi-label{ font-size: 12px; color: var(--muted); line-height: 1.3; }
+
+.avg-kpi.leader .avg-kpi-value{
+  font-size: 18px;
+  line-height: 1.2;
+  white-space: normal;
+  word-break: break-word;
+}
+.avg-kpi.leader .avg-kpi-value .leader-name{
+  display: block;
+  font-weight: 700;
+}
+.avg-kpi.leader .avg-kpi-value .leader-score{
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent-bright);
+  margin-top: 2px;
+}
+
+.archive-table th.rank-cell, .archive-table td.rank-cell{ text-align: center; width: 54px; }
+.archive-table td.rank-cell{ font-size: 18px; font-weight: 700; }
+.avg-cell{ display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.avg-bar{ width: 80px; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.avg-bar-fill{ height: 100%; border-radius: 2px; transition: width .4s cubic-bezier(.4,0,.2,1); }
+.avg-bar-fill.good{ background: var(--good); box-shadow: 0 0 6px rgba(48,209,88,0.5); }
+.avg-bar-fill.mid{ background: var(--warn); }
+.avg-bar-fill.low{ background: var(--orange); }
+.avg-bar-fill.bad{ background: var(--bad); }
+
+.rank-medal{ display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; font-size:12px; font-weight:800; letter-spacing:-0.02em; }
+.rank-medal.rank-1{ background: linear-gradient(135deg,#ffe066,#ffb300); color:#2a1a00; box-shadow:0 0 12px rgba(255,214,10,.35); }
+.rank-medal.rank-2{ background: linear-gradient(135deg,#e8e8ed,#a0a0aa); color:#141418; box-shadow:0 0 12px rgba(255,255,255,.15); }
+.rank-medal.rank-3{ background: linear-gradient(135deg,#e09a5c,#a65a1a); color:#1a0d00; box-shadow:0 0 12px rgba(255,159,10,.25); }
+
+.note{ font-size: 13px; color: var(--muted); line-height: 1.55; }
+.permanent{ margin-top: 14px; color: var(--muted); font-size: 13px; }
+.permanent summary{ cursor: pointer; user-select: none; padding: 8px 0; transition: color .2s; }
+.permanent summary:hover{ color: var(--text-soft); }
+
+.modal-overlay{ position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px; animation: fadeIn .2s ease-out; }
+@keyframes fadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
+.modal{ background: linear-gradient(180deg, #1c1c20 0%, #131316 100%); border: 1px solid rgba(255,255,255,0.1); border-radius: 22px; max-width: 520px; width: 100%; max-height: 90vh; overflow: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,45,85,0.08); animation: pop .22s cubic-bezier(.4,0,.2,1); }
+@keyframes pop{ from{ transform: scale(0.94); opacity: 0; } to{ transform: scale(1); opacity: 1; } }
+.modal-small{ max-width: 420px; }
+.modal-head{ display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.modal-head h3{ margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.modal-head h3 .svg-icon{ width: 18px; height: 18px; color: var(--accent-bright); }
+.modal-body{ padding: 22px; }
+.modal-body .grid{ grid-template-columns: 1fr; gap: 14px; }
+.modal-body .field.wide{ grid-column: span 1; }
+.modal-text{ margin: 0; font-size: 15px; color: var(--text-soft); line-height: 1.55; }
+.modal-text strong{ color: var(--accent-bright); font-weight: 600; }
+.modal-foot{ display: flex; justify-content: flex-end; gap: 10px; padding: 16px 22px; border-top: 1px solid rgba(255,255,255,0.06); }
+.danger-primary{ background: linear-gradient(135deg, #ff453a, #d92d20); border-color: rgba(255,69,58,0.5); color: #fff; box-shadow: 0 4px 16px rgba(255,69,58,0.4), inset 0 1px 0 rgba(255,255,255,0.15); }
+.danger-primary:hover{ background: linear-gradient(135deg, #ff5a4f, #e83a2f); box-shadow: 0 6px 22px rgba(255,69,58,0.5); }
+
+@keyframes flash{ 0%,100%{ border-color: var(--line-soft); box-shadow: none; } 50%{ border-color: rgba(255,45,85,0.5); box-shadow: 0 0 30px rgba(255,45,85,0.25); } }
+.panel.flash{ animation: flash .8s ease-in-out 2; }
+
+.toast{ position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(10px); background: rgba(30,30,35,0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; z-index: 3000; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; box-shadow: 0 12px 40px rgba(0,0,0,0.55); max-width: 85vw; text-align: center; }
+.toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.error{ background: rgba(255,69,58,0.92); border-color: rgba(255,69,58,0.5); }
+
+@media(max-width: 720px){
+  main{ padding: 32px 16px 70px; }
+  h1{ font-size: clamp(26px, 6vw, 34px); }
+  .panel{ padding: 20px 18px; border-radius: 20px; }
+  .grid{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .field.wide{ grid-column: span 2; }
+  .norm-cards, .avg-kpi-grid{ grid-template-columns: 1fr; }
+  .card-grid{ grid-template-columns: 1fr; gap: 14px; }
+  .person-name-wrap strong{ max-width: 180px; }
+  .tabs{
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 4px;
+    border-radius: 22px;
+    padding: 4px;
+  }
+  .tab{ padding: 10px 8px; font-size: 12.5px; border-radius: 16px; }
+  .tab-label{ font-size: 12.5px; }
+  .roster-stats{ grid-template-columns: 1fr; gap: 8px; }
+  .roster-stat{ padding: 13px 14px; gap: 11px; }
+  .roster-stat-value{ font-size: 22px; }
+  .roster-stat-icon{ width: 36px; height: 36px; border-radius: 11px; }
+  .archive-footer{ gap: 18px; }
+}
+@media(max-width: 420px){
+  .grid{ grid-template-columns: 1fr; }
+  .field.wide{ grid-column: span 1; }
+  .norm-card-value{ font-size: 28px; }
+  .avg-kpi-value{ font-size: 22px; }
+  .roster-stat{ padding: 12px 12px; gap: 10px; }
+  .roster-stat-value{ font-size: 20px; }
+  .roster-stat-label{ font-size: 11.5px; }
+  .tabs{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-users" viewBox="0 0 24 24">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+    <circle cx="9" cy="7" r="4"/>
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+  </symbol>
+  <symbol id="i-report" viewBox="0 0 24 24">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+    <polyline points="14 2 14 8 20 8"/>
+    <line x1="16" y1="13" x2="8" y2="13"/>
+    <line x1="16" y1="17" x2="8" y2="17"/>
+    <line x1="10" y1="9" x2="8" y2="9"/>
+  </symbol>
+  <symbol id="i-report-check" viewBox="0 0 24 24">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+    <polyline points="14 2 14 8 20 8"/>
+    <polyline points="9 15 11 17 15 13"/>
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24">
+    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+  </symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="16" x2="12" y2="12"/>
+    <line x1="12" y1="8" x2="12.01" y2="8"/>
+  </symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+  </symbol>
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <circle cx="12" cy="12" r="6"/>
+    <circle cx="12" cy="12" r="2"/>
+  </symbol>
+  <symbol id="i-minus-circle" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="8" y1="12" x2="16" y2="12"/>
+  </symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24">
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <line x1="12" y1="5" x2="12" y2="19"/>
+    <line x1="5" y1="12" x2="19" y2="12"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+  </symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24">
+    <polyline points="1 4 1 10 7 10"/>
+    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="7 10 12 15 17 10"/>
+    <line x1="12" y1="15" x2="12" y2="3"/>
+  </symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="17 8 12 3 7 8"/>
+    <line x1="12" y1="3" x2="12" y2="15"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <symbol id="i-user-plus" viewBox="0 0 24 24">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+    <circle cx="9" cy="7" r="4"/>
+    <line x1="19" y1="8" x2="19" y2="14"/>
+    <line x1="16" y1="11" x2="22" y2="11"/>
+  </symbol>
+  <symbol id="i-user-x" viewBox="0 0 24 24">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+    <circle cx="8.5" cy="7" r="4"/>
+    <line x1="18" y1="8" x2="23" y2="13"/>
+    <line x1="23" y1="8" x2="18" y2="13"/>
+  </symbol>
+  <symbol id="i-rank" viewBox="0 0 24 24">
+    <path d="M12 2l3 6 6 .9-4.5 4.3 1.1 6.3L12 16.7 6.4 19.5l1.1-6.3L3 8.9 9 8z"/>
+  </symbol>
+  <symbol id="i-gamepad" viewBox="0 0 24 24">
+    <rect x="2" y="6" width="20" height="12" rx="4"/>
+    <line x1="6" y1="12" x2="10" y2="12"/>
+    <line x1="8" y1="10" x2="8" y2="14"/>
+    <circle cx="15" cy="11" r="1"/>
+    <circle cx="18" cy="13" r="1"/>
+  </symbol>
+  <symbol id="i-message" viewBox="0 0 24 24">
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+  </symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+    <line x1="16" y1="2" x2="16" y2="6"/>
+    <line x1="8" y1="2" x2="8" y2="6"/>
+    <line x1="3" y1="10" x2="21" y2="10"/>
+  </symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24">
+    <line x1="12" y1="2" x2="12" y2="22"/>
+    <line x1="4" y1="6" x2="20" y2="18"/>
+    <line x1="20" y1="6" x2="4" y2="18"/>
+    <polyline points="9 4 12 7 15 4"/>
+    <polyline points="9 20 12 17 15 20"/>
+  </symbol>
+  <symbol id="i-beach" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="5"/>
+    <line x1="12" y1="1" x2="12" y2="3"/>
+    <line x1="12" y1="21" x2="12" y2="23"/>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+    <line x1="1" y1="12" x2="3" y2="12"/>
+    <line x1="21" y1="12" x2="23" y2="12"/>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+  </symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+    <path d="M4 22h16"/>
+    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <line x1="18" y1="20" x2="18" y2="10"/>
+    <line x1="12" y1="20" x2="12" y2="4"/>
+    <line x1="6" y1="20" x2="6" y2="14"/>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24">
+    <line x1="18" y1="6" x2="6" y2="18"/>
+    <line x1="6" y1="6" x2="18" y2="18"/>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24">
+    <polyline points="6 9 12 15 18 9"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24">
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+    <path d="M10 11v6"/>
+    <path d="M14 11v6"/>
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="8"/>
+    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+    <line x1="12" y1="9" x2="12" y2="13"/>
+    <line x1="12" y1="17" x2="12.01" y2="17"/>
+  </symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24">
+    <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/>
+    <line x1="13" y1="5" x2="13" y2="19" stroke-dasharray="2 2"/>
+  </symbol>
+</svg>
+
+<main>
+<h1>Отдел Следящие <span class="h1-sep">|</span> <span class="h1-accent">ОДРП#2</span></h1>
+<div class="sub">
+  <span id="syncStatus" class="sync-status loading"><span class="sync-dot"></span><span id="syncStatusText">Загрузка…</span></span>
+</div>
+
+<!-- Экран входа через Steam -->
+<div id="authScreen" style="text-align:center;padding:60px 20px;max-width:520px;margin:0 auto;display:none">
+  <div style="font-size:56px;margin-bottom:20px">🔒</div>
+  <h2 style="margin:0 0 12px;font-size:22px;justify-content:center">Требуется вход</h2>
+  <p style="color:#8a8a90;margin:0 0 28px;font-size:14px;line-height:1.6">
+    Чтобы попасть в панель отдела, войдите через Steam. Доступ получают только администраторы из состава.
+  </p>
+  <a href="/auth/steam" style="display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:999px;background:linear-gradient(135deg,#1b2838,#2a475e);color:#c7d5e0;text-decoration:none;font-weight:600;font-size:15px;border:1px solid rgba(103,193,245,.35)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#c7d5e0"><path d="M12 2a10 10 0 0 0-9.95 9.06l5.4 2.24a2.84 2.84 0 0 1 1.6-.5l2.4-3.48v-.05a3.79 3.79 0 1 1 3.79 3.79h-.09l-3.42 2.44a2.84 2.84 0 0 1-5.66-.14L2.3 14.3A10 10 0 1 0 12 2zm-4.7 14.36-1.5-.62a2.13 2.13 0 0 0 3.94-.78 2.13 2.13 0 0 0-2.2-2.08l1.55.64a1.57 1.57 0 1 1-1.2 2.9l-.6-.06zm9.13-7.17a2.52 2.52 0 1 0 0-5.04 2.52 2.52 0 0 0 0 5.04zm0-1.26a1.26 1.26 0 1 1 0-2.52 1.26 1.26 0 0 1 0 2.52z"/></svg>
+    Войти через Steam
+  </a>
+  <div id="authDeniedMsg" style="display:none;margin-top:20px;padding:14px 18px;background:rgba(255,69,58,.1);border:1px solid rgba(255,69,58,.3);border-radius:12px;color:#ff8a96;font-size:13px">
+    ❌ Ваш Steam ID не найден в составе отдела. Обратитесь к руководству.
+  </div>
+  <div id="authErrorMsg" style="display:none;margin-top:20px;padding:14px 18px;background:rgba(255,214,10,.1);border:1px solid rgba(255,214,10,.3);border-radius:12px;color:#ffd60a;font-size:13px">
+    ⚠️ Не удалось войти через Steam. Попробуйте ещё раз.
+  </div>
+</div>
+
+<div id="appRoot" style="display:none">
+<div class="tabs" role="tablist">
+  <button type="button" class="tab active" data-tab="info">
+    <span class="tab-icon"><svg class="svg-icon"><use href="#i-info"/></svg></span>
+    <span class="tab-label">Информация</span>
+  </button>
+  <button type="button" class="tab" data-tab="roster">
+    <span class="tab-icon"><svg class="svg-icon"><use href="#i-users"/></svg></span>
+    <span class="tab-label">Состав</span>
+  </button>
+  <button type="button" class="tab" data-tab="average">
+    <span class="tab-icon"><svg class="svg-icon"><use href="#i-star"/></svg></span>
+    <span class="tab-label">Рейтинг</span>
+  </button>
+  <button type="button" class="tab" data-tab="report">
+    <span class="tab-icon"><svg class="svg-icon"><use href="#i-report"/></svg></span>
+    <span class="tab-label">Отчёт</span>
+  </button>
+  <button type="button" class="tab" data-tab="archive">
+    <span class="tab-icon"><svg class="svg-icon"><use href="#i-folder"/></svg></span>
+    <span class="tab-label">Архив</span>
+    <span class="tab-badge" id="archiveBadge" style="display:none"></span>
+  </button>
+</div>
+
+<div id="tab-info" class="tab-content active">
+<section class="panel collapsible" id="normPanel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <button type="button" class="section-collapse-toggle" data-target="normPanel" title="Свернуть / развернуть"><svg class="svg-icon"><use href="#i-chevron"/></svg></button>
+      <h2 style="margin:0"><span class="h2-icon"><svg class="svg-icon"><use href="#i-settings"/></svg></span>Норма отдела</h2>
+    </div>
+    <button type="button" class="primary" id="editNormBtn"><svg class="svg-icon"><use href="#i-edit"/></svg>Изменить норму</button>
+  </div>
+  <div class="panel-body">
+    <div class="norm-cards">
+      <div class="norm-card">
+        <div class="norm-card-icon"><svg class="svg-icon"><use href="#i-report"/></svg></div>
+        <div class="norm-card-body">
+          <div class="norm-card-value"><span class="norm-display" data-norm="minReports">5</span></div>
+          <div class="norm-card-label">отчётов</div>
+        </div>
+      </div>
+      <div class="norm-card">
+        <div class="norm-card-icon"><svg class="svg-icon"><use href="#i-target"/></svg></div>
+        <div class="norm-card-body">
+          <div class="norm-card-value"><span class="norm-display" data-norm="baseNorm">50</span></div>
+          <div class="norm-card-label">тикетов</div>
+        </div>
+      </div>
+      <div class="norm-card">
+        <div class="norm-card-icon"><svg class="svg-icon"><use href="#i-minus-circle"/></svg></div>
+        <div class="norm-card-body">
+          <div class="norm-card-value"><span class="norm-display" data-norm="creditPerReport">5</span></div>
+          <div class="norm-card-label">тикетов снимается за 1 отчёт</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="charterPanel">
+  <div class="panel-head">
+    <h2 style="margin:0"><span class="h2-icon"><svg class="svg-icon"><use href="#i-clipboard"/></svg></span>Устав</h2>
+  </div>
+  <div class="note" id="charterContent">Текст устава пока не добавлен. Скопируйте содержимое Google Документа и вставьте сюда.</div>
+</section>
+</div>
+
+<div id="tab-roster" class="tab-content">
+<section class="panel">
+  <div class="panel-head">
+    <h2 style="margin:0"><span class="h2-icon"><svg class="svg-icon"><use href="#i-users"/></svg></span>Состав</h2>
+    <button type="button" class="primary" id="add"><svg class="svg-icon"><use href="#i-user-plus"/></svg>Добавить Администратора</button>
+  </div>
+  <div id="rosterStats" class="roster-stats"></div>
+  <div id="rosterView"></div>
+  <div class="note" style="margin-top:14px">Клик по карточке — свернуть или развернуть. Клик по полю копирует значение, карандаш — редактирует. Отпуск и мороз снимаются сами после окончания даты. Отчёты и тикеты — во вкладке «Отчёт».</div>
+</section>
+</div>
+
+<div id="tab-average" class="tab-content">
+<section class="panel">
+  <div class="panel-head">
+    <h2 style="margin:0"><span class="h2-icon"><svg class="svg-icon"><use href="#i-star"/></svg></span>Рейтинг администраторов</h2>
+  </div>
+  <div id="averageView"></div>
+</section>
+</div>
+
+<div id="tab-report" class="tab-content">
+<section class="panel collapsible" id="peoplePanel">
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <button type="button" class="section-collapse-toggle" data-target="peoplePanel" title="Свернуть / развернуть"><svg class="svg-icon"><use href="#i-chevron"/></svg></button>
+      <h2 style="margin:0"><span class="h2-icon"><svg class="svg-icon"><use href="#i-users"/></svg></span>Администраторы — отчёты и тикеты</h2>
+    </div>
+  </div>
+  <div class="panel-body">
+    <div id="people"></div>
+    <div class="note" style="margin-top:14px">Впишите количество отчётов и тикетов для каждого администратора. Профиль (имя, ранг, Steam ID, Discord ID, дата вступления в отдел, отпуск/мороз), добавление и удаление — во вкладке «Состав».</div>
+  </div>
+</section>
+
+<section class="panel" id="reportPanel">
+  <h2><span class="h2-icon"><svg class="svg-icon"><use href="#i-report-check"/></svg></span>Итоговый отчёт</h2>
+  <div id="reportPlaceholder" class="report-placeholder">
+    <div class="placeholder-icon"><svg class="svg-icon"><use href="#i-report-check"/></svg></div>
+    <div class="placeholder-title">Отчёт ещё не создан</div>
+    <div class="placeholder-text">Нажмите кнопку — отчёт сформируется и автоматически сохранится в архив за текущую неделю. При повторном нажатии запись текущей недели перезапишется. При изменении данных нужно будет создать отчёт заново.</div>
+    <button type="button" class="primary create-report-btn" id="createReport"><svg class="svg-icon"><use href="#i-report-check"/></svg>Создать отчет</button>
+  </div>
+  <div id="reportContent" style="display:none">
+    <div id="reportView"></div>
+    <div class="actions">
+      <button type="button" class="primary" id="copy"><svg class="svg-icon"><use href="#i-copy"/></svg>Копировать Discord текст</button>
+      <button type="button" id="resetReport"><svg class="svg-icon"><use href="#i-rotate"/></svg>Сбросить отчет</button>
+    </div>
+    <details class="permanent">
+      <summary>Показать Discord текст</summary>
+      <textarea id="output" readonly style="margin-top:12px"></textarea>
+    </details>
+  </div>
+</section>
+</div>
+
+<div id="tab-archive" class="tab-content">
+<section class="panel" id="archiveSection">
+  <div class="panel-head">
+    <h2 style="margin:0"><span class="h2-icon"><svg class="svg-icon"><use href="#i-folder"/></svg></span>Архив отчётов</h2>
+    <button type="button" class="primary" id="toggleImport"><svg class="svg-icon"><use href="#i-upload"/></svg>Импортировать отчет</button>
+  </div>
+  <div id="importBox" class="import-box" style="display:none">
+    <div class="field">
+      <label for="importText">Discord текст отчёта</label>
+      <textarea id="importText" style="min-height:150px" placeholder="Вставьте сюда текст старого отчёта целиком"></textarea>
+    </div>
+    <div class="grid">
+      <div class="field wide">
+        <label for="importDate">Дата (любой день той недели, к которой относится отчёт)</label>
+        <input type="date" id="importDate">
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="importBtn">Импортировать в архив</button>
+      <button type="button" id="cancelImport">Отмена</button>
+    </div>
+    <div class="import-status" id="importStatus"></div>
+    <div class="note" style="margin-top:10px">
+      Администраторы, которых нет в текущем отделе (по Steam ID или имени), будут пропущены.
+      Отпуск/мороз из старого отчёта распознаётся по нику или ID и переводит администратора в «П».
+      Если в строке нет <b>[оценки]</b> — она рассчитывается автоматически по отчётам и тикетам.
+    </div>
+  </div>
+  <div class="archive-controls">
+    <input type="search" id="archiveSearch" placeholder="Поиск по неделе, имени или Steam ID...">
+    <select id="archiveSort">
+      <option value="date-desc">Сначала новые</option>
+      <option value="date-asc">Сначала старые</option>
+      <option value="reports-desc">Больше отчётов</option>
+      <option value="reports-asc">Меньше отчётов</option>
+    </select>
+  </div>
+  <div id="archive"></div>
+</section>
+</div>
+</div>
+</main>
+
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<!-- Модалка добавления администратора -->
+<div class="modal-overlay" id="addAdminModal" style="display:none">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addAdminTitle">
+    <div class="modal-head">
+      <h3 id="addAdminTitle"><svg class="svg-icon"><use href="#i-user-plus"/></svg>Добавить администратора</h3>
+      <button type="button" class="modal-close" data-close="addAdminModal" title="Закрыть"><svg class="svg-icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="grid">
+        <div class="field wide">
+          <label for="adminName">Имя</label>
+          <input id="adminName" placeholder="Например, Факториал">
+        </div>
+        <div class="field wide">
+          <label for="adminRole">Ранг</label>
+          <select id="adminRole">
+            <option value="Администратор" selected>Администратор</option>
+            <option value="Модератор">Модератор</option>
+            <option value="Оператор">Оператор</option>
+          </select>
+        </div>
+        <div class="field wide">
+          <label for="adminSteam">Steam ID</label>
+          <input id="adminSteam" placeholder="STEAM_0:0:... или 7656119...">
+        </div>
+        <div class="field wide">
+          <label for="adminDiscord">Discord ID</label>
+          <input id="adminDiscord" placeholder="123456789012345678" inputmode="numeric">
+        </div>
+        <div class="field wide">
+          <label for="adminJoinDate">Дата вступления в отдел</label>
+          <input id="adminJoinDate" type="date">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="adminCancel">Отмена</button>
+      <button type="button" class="primary" id="adminSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка "Выгнать" -->
+<div class="modal-overlay" id="kickModal" style="display:none">
+  <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="kickModalTitle">
+    <div class="modal-head">
+      <h3 id="kickModalTitle"><svg class="svg-icon"><use href="#i-alert"/></svg>Причина выгона</h3>
+      <button type="button" class="modal-close" data-close="kickModal" title="Закрыть"><svg class="svg-icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="kickStepReason">
+        <p class="modal-text" id="kickReasonText">Укажите причину выгона администратора <strong id="kickReasonName"></strong>:</p>
+        <div class="field" style="margin-top:12px">
+          <label for="kickReasonInput">Причина</label>
+          <input id="kickReasonInput" placeholder="Например: нарушение правил отдела" maxlength="200" autocomplete="off">
+        </div>
+      </div>
+      <div id="kickStepConfirm" style="display:none">
+        <p class="modal-text" id="kickText">Вы уверены, что хотите выгнать администратора?</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="kickCancel">Отмена</button>
+      <button type="button" id="kickBack" style="display:none">Назад</button>
+      <button type="button" class="primary" id="kickNext">Далее</button>
+      <button type="button" class="danger-primary" id="kickConfirm" style="display:none">Выгнать</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка нормы -->
+<div class="modal-overlay" id="normModal" style="display:none">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="normModalTitle">
+    <div class="modal-head">
+      <h3 id="normModalTitle"><svg class="svg-icon"><use href="#i-edit"/></svg>Изменить норму</h3>
+      <button type="button" class="modal-close" data-close="normModal" title="Закрыть"><svg class="svg-icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="grid">
+        <div class="field wide">
+          <label for="normMinReports">Отчётов — норма</label>
+          <input id="normMinReports" type="number" min="0" step="1" placeholder="5">
+        </div>
+        <div class="field wide">
+          <label for="normBase">Тикетов — базовая норма</label>
+          <input id="normBase" type="number" min="1" step="1" placeholder="50">
+        </div>
+        <div class="field wide">
+          <label for="normCredit">Тикетов снимается за 1 отчёт</label>
+          <input id="normCredit" type="number" min="0" step="1" placeholder="5">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="normCancel">Отмена</button>
+      <button type="button" class="primary" id="normSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка даты архива -->
+<div class="modal-overlay" id="archiveDateModal" style="display:none">
+  <div class="modal modal-small" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3><svg class="svg-icon"><use href="#i-calendar"/></svg>Изменить дату архива</h3>
+      <button type="button" class="modal-close" data-close="archiveDateModal" title="Закрыть"><svg class="svg-icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="archiveDateInput">Дата (любой день той недели, к которой относится отчёт)</label>
+        <input type="date" id="archiveDateInput">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="archiveDateCancel">Отмена</button>
+      <button type="button" class="primary" id="archiveDateSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Данные теперь ходят через наш бэкенд (Render), ключи jsonbin спрятаны на сервере
+const CLOUD = {
+  url: function(){ return '/api/data'; }
+};
+
+const GRADE_THRESHOLDS = [
+  { min: 110, grade: '5+' }, { min: 100, grade: '5' }, { min: 90, grade: '4+' },
+  { min: 85, grade: '4' }, { min: 80, grade: '4-' }, { min: 70, grade: '3+' },
+  { min: 60, grade: '3' }, { min: 50, grade: '3-' }, { min: 0, grade: '2' }
+];
+const LEAVE_GRADE = 'П';
+const MAX_GRADE_WHEN_NOT_MET = '4+';
+const LEAVE_EMPTY = '-';
+const MAX_AVG = 5.33;
+
+const GRADE_NUMBERS = {
+  '5+': 5.33, '5': 5.00, '4+': 4.33, '4': 4.00, '4-': 3.67,
+  '3+': 3.33, '3': 3.00, '3-': 2.67, '2': 2.00
+};
+const GRADE_ORDER = ['5+','5','4+','4','4-','3+','3','3-','2','П'];
+const ENRICH_VERSION = 3;
+
+const RANK_ORDER = { 'Администратор': 1, 'Оператор': 2, 'Модератор': 3 };
+function rankPriority(role){
+  const r = String(role||'').trim();
+  return RANK_ORDER[r] || 99;
+}
+function sortPeopleByRank(){
+  people.sort((a,b) => rankPriority(a.role) - rankPriority(b.role));
+}
+
+const normConfig = { minReports: 5, baseNorm: 50, creditPerReport: 5 };
+function loadNormConfig(){
+  try{
+    const x = JSON.parse(localStorage.getItem('weeklyWatchNorm'));
+    if(x){
+      if(Number.isFinite(x.minReports)) normConfig.minReports = Math.max(0, x.minReports);
+      if(Number.isFinite(x.baseNorm)) normConfig.baseNorm = Math.max(1, x.baseNorm);
+      if(Number.isFinite(x.creditPerReport)) normConfig.creditPerReport = Math.max(0, x.creditPerReport);
+    }
+  }catch(e){}
+}
+function saveNormConfig(){ save(); }
+
+function getPanelState(){
+  const state = {};
+  document.querySelectorAll('.panel.collapsible').forEach(p=>{
+    if(p.id) state[p.id] = p.classList.contains('collapsed');
+  });
+  return state;
+}
+function savePanelState(){ try{ localStorage.setItem('weeklyWatchPanelState', JSON.stringify(getPanelState())); }catch(e){} }
+function loadPanelState(){
+  try{
+    const state = JSON.parse(localStorage.getItem('weeklyWatchPanelState'));
+    if(state && typeof state === 'object'){
+      Object.keys(state).forEach(id=>{ const el = document.getElementById(id); if(el && state[id]) el.classList.add('collapsed'); });
+    }
+  }catch(e){}
+}
+
+function normalizeId(v){ return String(v??'').replace(/[^\d]/g,''); }
+function sanitizeSteamInput(v){ return String(v??'').replace(/[^A-Za-z0-9:_\[\]]/g,'').slice(0,40); }
+function isValidDiscordId(v){ return /^\d{15,21}$/.test(String(v||'').trim()); }
+function isValidSteamId(v){
+  const s = String(v||'').trim();
+  if(!s) return false;
+  return /^STEAM_[0-5]:[01]:\d+$/i.test(s) || /^7656119\d{10}$/.test(s) || /^\[U:1:\d+\]$/i.test(s);
+}
+function renderMention(v){ const id = normalizeId(v); return id ? `<@${id}>` : '@Не указан'; }
+function normalizeGrade(g){ const s = String(g||'').trim(); if(s === '2-' || s === '2+') return '2'; return s; }
+function todayDDMM(){ const d = new Date(); return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}`; }
+function formatReportsWord(n){
+  const mod10 = n % 10, mod100 = n % 100;
+  if(mod100 >= 11 && mod100 <= 14) return 'отчетов';
+  if(mod10 === 1) return 'отчет';
+  if(mod10 >= 2 && mod10 <= 4) return 'отчета';
+  return 'отчетов';
+}
+function plural(n, one, few, many){
+  const m10 = n % 10, m100 = n % 100;
+  if(m100 >= 11 && m100 <= 14) return many;
+  if(m10 === 1) return one;
+  if(m10 >= 2 && m10 <= 4) return few;
+  return many;
+}
+function formatDateRu(iso){
+  if(!iso) return '';
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return iso;
+  return `${m[3]}.${m[2]}.${m[1]}`;
+}
+function renderDaysInStaff(iso){
+  if(!iso) return '';
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return '';
+  const join = new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00`);
+  if(isNaN(join.getTime())) return '';
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0);
+  const days = Math.floor((today - join) / (1000 * 60 * 60 * 24));
+  if(days < 0) return '<div class="days-in-staff">дата в будущем</div>';
+  const word = plural(days, 'день', 'дня', 'дней');
+  const cls = days < 30 ? 'days-new' : (days < 180 ? 'days-mid' : 'days-old');
+  return `<div class="days-in-staff ${cls}">${days} ${word} в составе</div>`;
+}
+
+function parseDDMM(str, year){
+  const m = String(str||'').match(/^(\d{1,2})\.(\d{1,2})$/);
+  if(!m) return null;
+  const d = Number(m[1]), mo = Number(m[2]);
+  if(d < 1 || d > 31 || mo < 1 || mo > 12) return null;
+  const dt = new Date(year, mo-1, d, 23, 59, 59, 999);
+  if(isNaN(dt.getTime())) return null;
+  return dt;
+}
+function computeLeaveRange(startStr, endStr){
+  const today = new Date();
+  const baseYear = today.getFullYear();
+  let start = parseDDMM(startStr, baseYear);
+  let end = parseDDMM(endStr, baseYear);
+  if(start && end && end < start){ end = parseDDMM(endStr, baseYear + 1); }
+  return { start, end };
+}
+function isLeaveExpired(p){
+  if(!p || !p.leaveType) return false;
+  if(!p.leaveDateEnd) return false;
+  const { end } = computeLeaveRange(p.leaveDate, p.leaveDateEnd);
+  if(!end) return false;
+  return end < new Date();
+}
+function autoClearExpiredLeaves(){
+  let changed = false;
+  people.forEach(p => {
+    if(isLeaveExpired(p)){
+      p.leaveType = ''; p.leaveDate = ''; p.leaveDateEnd = '';
+      changed = true;
+    }
+  });
+  return changed;
+}
+
+let people = [];
+let archive = [];
+let averageSortDir = 'desc';
+let ratingHighlightKey = null;
+let ratingHighlightTimer = null;
+let reportCreated = false;
+let kickIndex = -1;
+let archiveDateEditIdx = -1;
+let archiveSearchQuery = '';
+let archiveSortMode = 'date-desc';
+let booting = true;
+let saveTimer = null;
+let saveInFlight = false;
+let saveQueued = false;
+
+function normalizePeopleList(list){
+  return list.map(p => {
+    const m = {...p};
+    if(!m.discordId && m.discord){
+      const id = normalizeId(m.discord);
+      if(id) m.discordId = id;
+    }
+    if(!m.leaveType) m.leaveType = '';
+    if(!m.leaveDate) m.leaveDate = '';
+    if(!m.leaveDateEnd) m.leaveDateEnd = '';
+    if(!m.joinDate) m.joinDate = '';
+    delete m.grade;
+    return m;
+  });
+}
+function load(){
+  try{
+    const x = JSON.parse(localStorage.getItem('weeklyWatchReport'));
+    if(x && Array.isArray(x.people)){
+      people = normalizePeopleList(x.people);
+      sortPeopleByRank();
+      if(Array.isArray(x.leaveEntries) && x.leaveEntries.length){
+        x.leaveEntries.forEach(e => {
+          const id = normalizeId(e.discordId);
+          const st = (e.steam||'').trim().toUpperCase();
+          const nm = (e.name||'').trim().toLowerCase();
+          const person = people.find(p => {
+            const pId = normalizeId(p.discordId);
+            const pSt = (p.steam||'').trim().toUpperCase();
+            const pNm = (p.name||'').trim().toLowerCase();
+            if(id && pId && id === pId) return true;
+            if(st && pSt && st === pSt) return true;
+            if(nm && pNm && nm === pNm) return true;
+            return false;
+          });
+          if(person && !person.leaveType){
+            person.leaveType = e.type || '';
+            person.leaveDate = e.date || '';
+          }
+        });
+      }
+      return;
+    }
+  }catch(e){}
+  people = [];
+}
+
+function writeLocalCache(){
+  try{
+    localStorage.setItem('weeklyWatchReport', JSON.stringify({ people }));
+    localStorage.setItem('weeklyWatchArchive', JSON.stringify(archive));
+    localStorage.setItem('weeklyWatchNorm', JSON.stringify(normConfig));
+  }catch(e){}
+}
+function buildCloudPayload(){
+  return {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    people,
+    archive,
+    normConfig: {...normConfig}
+  };
+}
+function scheduleCloudSave(){
+  setSyncStatus('pending');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushCloudSave, 800);
+}
+async function flushCloudSave(){
+  if(saveInFlight){ saveQueued = true; return; }
+  saveInFlight = true;
+  setSyncStatus('saving');
+  try{
+    writeLocalCache();
+    const res = await fetch(CLOUD.url(), {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify(buildCloudPayload())
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    setSyncStatus('saved');
+  }catch(err){
+    console.error('Cloud save failed', err);
+    setSyncStatus('error');
+  }finally{
+    saveInFlight = false;
+    if(saveQueued){
+      saveQueued = false;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(flushCloudSave, 200);
+    }
+  }
+}
+function save(){
+  writeLocalCache();
+  if(booting) return;
+  scheduleCloudSave();
+}
+function saveArchive(){ save(); }
+function num(v){ return Math.max(0, Number(v)||0); }
+
+function normalizeArchiveList(list){
+  let needsSave = false;
+  const arr = list.map(a => {
+    const m = {...a};
+    if(!m.isoDate && m.savedAt){
+      const mm = String(m.savedAt).match(/^(\d{2})\.(\d{2})\.(\d{4})/);
+      if(mm){
+        const [, d, mo, y] = mm;
+        m.isoDate = isoDateOnly(getWeekMonday(new Date(`${y}-${mo}-${d}T12:00:00`)));
+        needsSave = true;
+      }
+    }
+    if(m._v !== ENRICH_VERSION){
+      try{ enrichArchiveEntry(m); }catch(err){ console.warn('enrich failed', err); }
+      m._v = ENRICH_VERSION;
+      needsSave = true;
+    }
+    return m;
+  });
+  return { archive: arr, needsSave };
+}
+function loadArchive(){
+  try{
+    const x = JSON.parse(localStorage.getItem('weeklyWatchArchive'));
+    if(Array.isArray(x)){
+      const res = normalizeArchiveList(x);
+      archive = res.archive;
+    } else archive = [];
+  }catch(e){ archive=[]; }
+}
+
+function enrichArchiveEntry(a){
+  if(!a || !a.snapshot || !Array.isArray(a.snapshot.people) || !a.text) return false;
+  const parsed = parseDiscordReport(a.text);
+  if(!parsed.people.length) return false;
+  let changed = false;
+  const parsedByName = new Map();
+  parsed.people.forEach(pp => { const nm = (pp.name||'').trim().toLowerCase(); if(nm) parsedByName.set(nm, pp); });
+  const lvSrc = (a.snapshot.leaveEntries && a.snapshot.leaveEntries.length) ? a.snapshot.leaveEntries : parsed.leaveEntries;
+  const lvByName = new Map(), lvBySteam = new Map(), lvById = new Map();
+  lvSrc.forEach(e => {
+    const nm = (e.name||'').trim().toLowerCase();
+    const st = (e.steam||'').trim().toUpperCase();
+    const id = normalizeId(e.discordId);
+    if(nm) lvByName.set(nm, e);
+    if(st) lvBySteam.set(st, e);
+    if(id) lvById.set(id, e);
+  });
+  a.snapshot.people.forEach(p => {
+    const nm = (p.name||'').trim().toLowerCase();
+    const st = (p.steam||'').trim().toUpperCase();
+    const id = normalizeId(p.discordId);
+    if(!p.steam && nm){ const match = parsedByName.get(nm); if(match && match.steam){ p.steam = match.steam; changed = true; } }
+    const ng = normalizeGrade(p.grade); if(ng !== p.grade){ p.grade = ng; changed = true; }
+    const lv = (id && lvById.get(id)) || (st && lvBySteam.get(st)) || (nm && lvByName.get(nm));
+    if(lv){
+      if(p.grade !== LEAVE_GRADE){ p.grade = LEAVE_GRADE; changed = true; }
+      const newType = lv.type || '', newDate = lv.date || '', newDateEnd = lv.dateEnd || '';
+      if(p.leaveType !== newType){ p.leaveType = newType; changed = true; }
+      if(p.leaveDate !== newDate){ p.leaveDate = newDate; changed = true; }
+      if(p.leaveDateEnd !== newDateEnd){ p.leaveDateEnd = newDateEnd; changed = true; }
+      const newStatus = newType === 'Мороз' ? 'Мороз' : (newType === 'Отпуск' ? 'Отпуск' : 'Отпуск/Мороз');
+      if(p.status !== newStatus){ p.status = newStatus; changed = true; }
+    }
+  });
+  if((!a.snapshot.leaveEntries || !a.snapshot.leaveEntries.length) && parsed.leaveEntries.length){
+    a.snapshot.leaveEntries = parsed.leaveEntries;
+    changed = true;
+  }
+  return changed;
+}
+
+function pad(n){return String(n).padStart(2,'0');}
+function formatDateTime(d){return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;}
+function isoDateOnly(d){ const y = d.getFullYear(); const m = String(d.getMonth()+1).padStart(2,'0'); const day = String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
+function getWeekMonday(date){ const d = new Date(date); const day = d.getDay() || 7; d.setDate(d.getDate() - (day - 1)); d.setHours(12,0,0,0); return d; }
+function getWeekLabel(date){
+  const monday = getWeekMonday(date);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  const sameYear = monday.getFullYear() === sunday.getFullYear();
+  const left  = `${pad(monday.getDate())}.${pad(monday.getMonth()+1)}${sameYear ? '' : '.'+monday.getFullYear()}`;
+  const right = `${pad(sunday.getDate())}.${pad(sunday.getMonth()+1)}.${sunday.getFullYear()}`;
+  return `${left}–${right}`;
+}
+
+function getPrevWeekMondayIso(isoDate){
+  if(!isoDate) return null;
+  const m = String(isoDate).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return null;
+  const d = new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00`);
+  if(isNaN(d.getTime())) return null;
+  d.setDate(d.getDate() - 7);
+  return isoDateOnly(d);
+}
+function getPrevTotals(beforeIsoDate){
+  const prevIso = getPrevWeekMondayIso(beforeIsoDate);
+  if(!prevIso) return null;
+  const prev = archive.find(a => a && a.isoDate === prevIso);
+  if(!prev || !prev.snapshot) return null;
+  const ps = prev.snapshot.people || [];
+  const totalReports = Number(prev.snapshot.totalReports) || ps.reduce((s,p)=>s+num(p.reports),0);
+  const totalTickets = Number.isFinite(Number(prev.snapshot.totalTickets)) ? Number(prev.snapshot.totalTickets) : ps.reduce((s,p)=>s+num(p.tickets),0);
+  return { totalReports, totalTickets, weekLabel: prev.weekLabel };
+}
+function formatDiffValue(current, prev, type){
+  if(prev === null || prev === undefined) return '';
+  const diff = current - prev;
+  if(diff === 0) return '';
+  const sign = diff > 0 ? '+' : '-';
+  const abs = Math.abs(diff);
+  const word = type === 'tickets' ? plural(abs, 'тикет', 'тикета', 'тикетов') : formatReportsWord(abs);
+  return `(${sign}${abs} ${word})`;
+}
+
+let toastTimer;
+function showToast(msg, isError){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.toggle('error', !!isError);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+function setSyncStatus(state){
+  const el = $('#syncStatus');
+  const txt = $('#syncStatusText');
+  if(!el || !txt) return;
+  el.classList.remove('loading','saved','pending','saving','error');
+  el.classList.add(state);
+  const map = {
+    loading: 'Загрузка…',
+    saved: 'Синхронизировано',
+    pending: 'Ожидает сохранения…',
+    saving: 'Сохранение…',
+    error: 'Нет связи с облаком'
+  };
+  txt.textContent = map[state] || state;
+}
+
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    return true;
+  }catch(e){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(err){ return false; }
+  }
+}
+
+function calcWork(p){ return num(p.reports)*normConfig.creditPerReport + num(p.tickets); }
+function calcPct(p){ return calcWork(p) / normConfig.baseNorm * 100; }
+function strictNormMet(p){
+  const r=num(p.reports), t=num(p.tickets);
+  const required=Math.max(0, normConfig.baseNorm - r*normConfig.creditPerReport);
+  return r>=normConfig.minReports && t>=required;
+}
+function calcGradeNumbers(reports, tickets){
+  const r = Math.max(0, Number(reports)||0);
+  const t = Math.max(0, Number(tickets)||0);
+  const required = Math.max(0, normConfig.baseNorm - r*normConfig.creditPerReport);
+  const normMet = r>=normConfig.minReports && t>=required;
+  const work = r*normConfig.creditPerReport + t;
+  const pct = work / normConfig.baseNorm * 100;
+  let grade = '2';
+  for(const th of GRADE_THRESHOLDS){ if(pct >= th.min){ grade = th.grade; break; } }
+  if(!normMet && (grade==='5' || grade==='5+')) grade = MAX_GRADE_WHEN_NOT_MET;
+  return grade;
+}
+function inLeave(p){ return !!(p && p.leaveType); }
+function calcGrade(p){ if(inLeave(p)) return LEAVE_GRADE; return calcGradeNumbers(p.reports, p.tickets); }
+
+function resolveStatus(p, normMet, grade){
+  if(grade === LEAVE_GRADE){
+    if(p.leaveType === 'Мороз') return 'Мороз';
+    if(p.leaveType === 'Отпуск') return 'Отпуск';
+    return 'Отпуск/Мороз';
+  }
+  const r = num(p.reports), t = num(p.tickets);
+  const required = Math.max(0, normConfig.baseNorm - r*normConfig.creditPerReport);
+  const reportOK = r >= normConfig.minReports, ticketOK = t >= required;
+  if(normMet) return 'Норма выполнена';
+  if(!reportOK && !ticketOK) return 'Норма не выполнена по отчетам и тикетам';
+  if(!reportOK) return 'Норма не выполнена по отчетам';
+  return 'Норма не выполнена по тикетам';
+}
+function resolveNormStatus(p){
+  const r=num(p.reports), t=num(p.tickets);
+  const required=Math.max(0, normConfig.baseNorm - r*normConfig.creditPerReport);
+  const reportOK=r>=normConfig.minReports, ticketOK=t>=required;
+  if(reportOK && ticketOK) return 'Норма выполнена';
+  if(!reportOK && !ticketOK) return 'Норма не выполнена по отчетам и тикетам';
+  if(!reportOK) return 'Норма не выполнена по отчетам';
+  return 'Норма не выполнена по тикетам';
+}
+
+function headerName(p, i){ return (p.name||'').trim() || `Администратор ${i+1}`; }
+function cellName(p){ return (p.name||'').trim() || '—'; }
+function avatarLetter(p){
+  const n = (p.name||'').trim();
+  if(n) return n[0].toUpperCase();
+  const r = (p.role||'').trim();
+  if(r) return r[0].toUpperCase();
+  return '?';
+}
+function gradeClass(g){
+  if(g==='5+' || g==='5') return 'good';
+  if(g==='4+' || g==='4' || g==='4-') return 'mid';
+  if(g==='3+' || g==='3' || g==='3-') return 'low';
+  if(g==='2') return 'bad';
+  if(g==='П') return 'leave';
+  return '';
+}
+function averageClass(avg){
+  if(avg === null) return '';
+  if(avg >= 4.5) return 'good';
+  if(avg >= 4.0) return 'mid';
+  if(avg >= 3.0) return 'low';
+  return 'bad';
+}
+function statusClass(s){
+  if(s === 'Норма выполнена') return 'ok';
+  if(s === 'Мороз') return 'frost';
+  if(s === 'Отпуск') return 'vacation';
+  if(s === 'Отпуск/Мороз') return 'leave';
+  return 'no';
+}
+function leaveKind(p){
+  if(p.leaveType === 'Мороз') return 'frost';
+  if(p.leaveType === 'Отпуск') return 'vacation';
+  return null;
+}
+function renderLeaveBadge(p){
+  const kind = leaveKind(p);
+  if(!kind) return '';
+  const label = kind === 'frost' ? 'Мороз' : 'Отпуск';
+  const iconId = kind === 'frost' ? 'i-snow' : 'i-beach';
+  let suffix = '';
+  if(p.leaveDateEnd) suffix = ' до ' + esc(p.leaveDateEnd);
+  else if(p.leaveDate) suffix = ' с ' + esc(p.leaveDate);
+  return `<span class="leave-badge ${kind}"><svg class="svg-icon"><use href="#${iconId}"/></svg>${label}${suffix}</span>`;
+}
+
+function activeLeaveEntries(){
+  return people.filter(p => p && p.leaveType).map(p => ({
+    discordId: p.discordId || '', steam: p.steam || '', name: p.name || '',
+    type: p.leaveType, date: p.leaveDate || '', dateEnd: p.leaveDateEnd || ''
+  }));
+}
+
+function buildSnapshot(){
+  return {
+    people: people.map(p => {
+      const grade = calcGrade(p);
+      return {
+        discordId: p.discordId || '', name: p.name || '', steam: p.steam || '',
+        role: p.role || '', joinDate: p.joinDate || '',
+        leaveType: p.leaveType || '', leaveDate: p.leaveDate || '', leaveDateEnd: p.leaveDateEnd || '',
+        reports: num(p.reports), tickets: num(p.tickets),
+        grade, status: resolveStatus(p, strictNormMet(p), grade)
+      };
+    }),
+    leaveEntries: activeLeaveEntries(),
+    totalReports: people.reduce((s,p)=>s+num(p.reports),0),
+    totalTickets: people.reduce((s,p)=>s+num(p.tickets),0)
+  };
+}
+
+function renderPeopleTable(snapshot){
+  const ps = snapshot.people || [];
+  if(!ps.length) return '<div class="note" style="margin-top:12px">В отчёте нет администраторов.</div>';
+  const rows = ps.map(p => `
+    <tr>
+      <td>
+        <div class="emp-name">${esc(cellName(p))}</div>
+        ${p.steam ? `<div class="emp-steam">${esc(p.steam)}</div>` : ''}
+      </td>
+      <td>${esc(p.role||'—')}</td>
+      <td class="num">${num(p.reports)}</td>
+      <td class="num">${num(p.tickets)}</td>
+      <td><span class="grade-badge ${gradeClass(p.grade)}">${esc(p.grade)}</span></td>
+      <td><span class="status-tag ${statusClass(p.status)}">${esc(p.status)}</span></td>
+    </tr>
+  `).join('');
+  return `<div class="archive-table-wrap">
+    <table class="archive-table">
+      <thead>
+        <tr>
+          <th>Администратор</th><th>Ранг</th>
+          <th class="num">Отч.</th><th class="num">Тик.</th>
+          <th>Оценка</th><th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function renderFooter(snapshot, entryIsoDate){
+  const ps = snapshot.people || [];
+  const totalPeople = ps.length;
+  const onLeave = ps.filter(p => p.grade === LEAVE_GRADE || p.leaveType).length;
+  const totalReports = Number(snapshot.totalReports) || ps.reduce((s,p)=>s+num(p.reports),0);
+  const totalTickets = Number.isFinite(Number(snapshot.totalTickets)) ? Number(snapshot.totalTickets) : ps.reduce((s,p)=>s+num(p.tickets),0);
+  const beforeIso = entryIsoDate || isoDateOnly(getWeekMonday(new Date()));
+  const prev = getPrevTotals(beforeIso);
+  const diffReports = prev ? formatDiffValue(totalReports, prev.totalReports, 'reports') : '';
+  const diffTickets = prev ? formatDiffValue(totalTickets, prev.totalTickets, 'tickets') : '';
+  const diffReportsHtml = diffReports ? `<span class="note" style="margin-left:6px">${esc(diffReports)}</span>` : '';
+  const diffTicketsHtml = diffTickets ? `<span class="note" style="margin-left:6px">${esc(diffTickets)}</span>` : '';
+  return `
+    <div class="archive-footer">
+      <div><span class="note">Администраторов в составе:</span><b>${totalPeople}</b></div>
+      <div><span class="note">В отпуске / морозе:</span><b>${onLeave}</b></div>
+      <div><span class="note">Всего отчётов:</span><b>${totalReports}</b>${diffReportsHtml}</div>
+      <div><span class="note">Всего тикетов:</span><b>${totalTickets}</b>${diffTicketsHtml}</div>
+    </div>
+  `;
+}
+
+function renderReportView(){
+  const snap = buildSnapshot();
+  $('#reportView').innerHTML = renderPeopleTable(snap) + renderFooter(snap);
+}
+
+function updateReportVisibility(){
+  const ph = $('#reportPlaceholder');
+  const ct = $('#reportContent');
+  if(!ph || !ct) return;
+  if(reportCreated){ ph.style.display = 'none'; ct.style.display = ''; }
+  else { ph.style.display = ''; ct.style.display = 'none'; }
+}
+function invalidateReport(){
+  if(reportCreated){ reportCreated = false; updateReportVisibility(); }
+}
+
+function renderRosterStats(){
+  const el = $('#rosterStats');
+  if(!el) return;
+  const total = people.length;
+  const onVacation = people.filter(p => p && p.leaveType === 'Отпуск').length;
+  const onFrost = people.filter(p => p && p.leaveType === 'Мороз').length;
+  el.innerHTML = `
+    <div class="roster-stat">
+      <div class="roster-stat-icon total"><svg class="svg-icon"><use href="#i-users"/></svg></div>
+      <div class="roster-stat-body">
+        <div class="roster-stat-value">${total}</div>
+        <div class="roster-stat-label">в отделе</div>
+      </div>
+    </div>
+    <div class="roster-stat">
+      <div class="roster-stat-icon vacation"><svg class="svg-icon"><use href="#i-beach"/></svg></div>
+      <div class="roster-stat-body">
+        <div class="roster-stat-value">${onVacation}</div>
+        <div class="roster-stat-label">в отпуске</div>
+      </div>
+    </div>
+    <div class="roster-stat">
+      <div class="roster-stat-icon frost"><svg class="svg-icon"><use href="#i-snow"/></svg></div>
+      <div class="roster-stat-body">
+        <div class="roster-stat-value">${onFrost}</div>
+        <div class="roster-stat-label">в морозе</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRoster(){
+  renderRosterStats();
+  const container = $('#rosterView');
+  if(!container) return;
+  if(!people.length){
+    container.innerHTML = '<div class="note">Список администраторов пуст. Нажмите «Добавить Администратора», чтобы добавить первого.</div>';
+    return;
+  }
+  container.innerHTML = people.map((p,i)=>{
+    const kind = leaveKind(p);
+    const normMet = strictNormMet(p);
+    const statusKind = kind || (normMet ? 'ok' : 'no');
+    const leaveBadge = renderLeaveBadge(p);
+    const nameDisplay = p.name ? esc(p.name) : '<span class="copy-placeholder">не указано</span>';
+    const steamDisplay = p.steam ? esc(p.steam) : '<span class="copy-placeholder">не указан</span>';
+    const discordDisplay = p.discordId ? esc(p.discordId) : '<span class="copy-placeholder">не указан</span>';
+    const joinDisplay = p.joinDate ? esc(formatDateRu(p.joinDate)) : '<span class="copy-placeholder">не указана</span>';
+    const daysHtml = p.joinDate ? renderDaysInStaff(p.joinDate) : '';
+    const copyTitle = 'Клик — скопировать · нажмите на карандаш, чтобы отредактировать';
+    return `
+      <div class="person ${p.collapsed?'collapsed':''}" data-i="${i}" data-status="${statusKind}">
+        <div class="personhead">
+          <div class="personhead-left">
+            <div class="avatar">${esc(avatarLetter(p))}</div>
+            <div class="person-name-wrap">
+              <strong>${esc(headerName(p,i))}</strong>
+              <div class="person-role-hint">${esc(p.role||'ранг не указан')}</div>
+            </div>
+            ${leaveBadge}
+          </div>
+          <div class="personhead-right">
+            <span class="person-chevron" title="Нажмите на карточку, чтобы свернуть/развернуть"><svg class="svg-icon"><use href="#i-chevron"/></svg></span>
+            <button type="button" class="rating-btn" data-i="${i}" title="Открыть в рейтинге"><svg class="svg-icon"><use href="#i-star"/></svg>Рейтинг</button>
+            <button type="button" class="danger kick-btn" data-i="${i}"><svg class="svg-icon"><use href="#i-user-x"/></svg>Выгнать</button>
+          </div>
+        </div>
+        <div class="person-body">
+          <div class="card-grid">
+            <div class="field"><label><svg class="svg-icon"><use href="#i-user"/></svg>Имя</label>
+              <div class="copy-row" data-field="name" data-i="${i}" title="${copyTitle}">
+                <span class="copy-value" data-copy="${p.name ? esc(p.name) : ''}">${nameDisplay}</span>
+                <button type="button" class="copy-edit-btn" data-field="name" data-i="${i}" title="Редактировать"><svg class="svg-icon"><use href="#i-edit"/></svg></button>
+              </div>
+            </div>
+            <div class="field"><label><svg class="svg-icon"><use href="#i-rank"/></svg>Ранг</label><select data-k="role" data-i="${i}">
+              <option value="Модератор" ${p.role==='Модератор'?'selected':''}>Модератор</option>
+              <option value="Оператор" ${p.role==='Оператор'?'selected':''}>Оператор</option>
+              <option value="Администратор" ${p.role==='Администратор'?'selected':''}>Администратор</option>
+            </select></div>
+            <div class="field"><label><svg class="svg-icon"><use href="#i-gamepad"/></svg>Steam ID</label>
+              <div class="copy-row" data-field="steam" data-i="${i}" title="${copyTitle}">
+                <span class="copy-value mono" data-copy="${p.steam ? esc(p.steam) : ''}">${steamDisplay}</span>
+                <button type="button" class="copy-edit-btn" data-field="steam" data-i="${i}" title="Редактировать"><svg class="svg-icon"><use href="#i-edit"/></svg></button>
+              </div>
+            </div>
+            <div class="field"><label><svg class="svg-icon"><use href="#i-message"/></svg>Discord ID</label>
+              <div class="copy-row" data-field="discordId" data-i="${i}" title="${copyTitle}">
+                <span class="copy-value mono" data-copy="${p.discordId ? esc(p.discordId) : ''}">${discordDisplay}</span>
+                <button type="button" class="copy-edit-btn" data-field="discordId" data-i="${i}" title="Редактировать"><svg class="svg-icon"><use href="#i-edit"/></svg></button>
+              </div>
+            </div>
+            <div class="field"><label><svg class="svg-icon"><use href="#i-calendar"/></svg>Дата вступления в отдел</label>
+              <div class="copy-row" data-field="joinDate" data-i="${i}" title="${copyTitle}">
+                <span class="copy-value" data-copy="${p.joinDate ? esc(formatDateRu(p.joinDate)) : ''}">${joinDisplay}</span>
+                <button type="button" class="copy-edit-btn" data-field="joinDate" data-i="${i}" title="Редактировать"><svg class="svg-icon"><use href="#i-edit"/></svg></button>
+              </div>
+              ${daysHtml}
+            </div>
+            <div class="field leave-field"><label><svg class="svg-icon"><use href="#i-beach"/></svg>Отпуск / Мороз</label>
+              <div class="leave-controls">
+                <select data-k="leaveType" data-i="${i}">
+                  <option value="" ${!p.leaveType?'selected':''}>— нет —</option>
+                  <option value="Мороз" ${p.leaveType==='Мороз'?'selected':''}>Мороз</option>
+                  <option value="Отпуск" ${p.leaveType==='Отпуск'?'selected':''}>Отпуск</option>
+                </select>
+                <input data-k="leaveDate" data-i="${i}" value="${esc(p.leaveDate||'')}" placeholder="с ДД.ММ" maxlength="5">
+                <span class="date-sep">→</span>
+                <input data-k="leaveDateEnd" data-i="${i}" value="${esc(p.leaveDateEnd||'')}" placeholder="до ДД.ММ" maxlength="5">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPeopleInputs(){
+  const container = $('#people');
+  if(!container) return;
+  if(!people.length){
+    container.innerHTML = '<div class="note">Список администраторов пуст. Перейдите во вкладку «Состав» и добавьте администраторов.</div>';
+    return;
+  }
+  const rows = people.map((p,i) => `
+    <tr>
+      <td>
+        <div class="emp-name">${esc(headerName(p,i))}</div>
+        <div class="emp-steam">${esc(p.role||'—')}</div>
+      </td>
+      <td class="num"><input type="number" min="0" step="1" data-k="reports" data-i="${i}" value="${num(p.reports)}" class="num-input"></td>
+      <td class="num"><input type="number" min="0" step="1" data-k="tickets" data-i="${i}" value="${num(p.tickets)}" class="num-input"></td>
+      <td class="num" data-summary-credit="${i}"></td>
+      <td class="num" data-summary-required="${i}"></td>
+      <td data-summary-grade="${i}"></td>
+      <td data-summary-status="${i}"></td>
+    </tr>
+  `).join('');
+  container.innerHTML = `
+    <div class="archive-table-wrap">
+      <table class="archive-table people-table">
+        <thead>
+          <tr>
+            <th><span class="th-label"><svg class="svg-icon"><use href="#i-user"/></svg>Администратор</span></th>
+            <th class="num"><span class="th-label"><svg class="svg-icon"><use href="#i-report"/></svg>Отчёты</span></th>
+            <th class="num"><span class="th-label"><svg class="svg-icon"><use href="#i-ticket"/></svg>Тикеты</span></th>
+            <th class="num"><span class="th-label"><svg class="svg-icon"><use href="#i-minus-circle"/></svg>от нормы</span></th>
+            <th class="num"><span class="th-label"><svg class="svg-icon"><use href="#i-target"/></svg>Требуется</span></th>
+            <th><span class="th-label"><svg class="svg-icon"><use href="#i-star"/></svg>Оценка</span></th>
+            <th><span class="th-label"><svg class="svg-icon"><use href="#i-chart"/></svg>Статус</span></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function refreshStatusAccents(){
+  people.forEach((p,i)=>{
+    const card = document.querySelector(`#rosterView .person[data-i="${i}"]`);
+    if(!card) return;
+    const kind = leaveKind(p);
+    const normMet = strictNormMet(p);
+    card.dataset.status = kind || (normMet ? 'ok' : 'no');
+  });
+}
+
+function updateSummaries(){
+  people.forEach((p,i)=>{
+    const r=num(p.reports), t=num(p.tickets);
+    const credit=r*normConfig.creditPerReport;
+    const required=Math.max(0, normConfig.baseNorm-credit);
+    const normMet=strictNormMet(p);
+    const autoGrade=calcGrade(p);
+    const status=resolveStatus(p, normMet, autoGrade);
+    const creditEl=document.querySelector(`[data-summary-credit="${i}"]`);
+    if(creditEl) creditEl.textContent = credit ? ('-' + credit) : '0';
+    const requiredEl=document.querySelector(`[data-summary-required="${i}"]`);
+    if(requiredEl) requiredEl.textContent = required;
+    const gradeEl=document.querySelector(`[data-summary-grade="${i}"]`);
+    if(gradeEl) gradeEl.innerHTML = `<span class="grade-badge ${gradeClass(autoGrade)}">${esc(autoGrade)}</span>`;
+    const statusEl=document.querySelector(`[data-summary-status="${i}"]`);
+    if(statusEl) statusEl.innerHTML = `<span class="status-tag ${statusClass(status)}">${esc(status)}</span>`;
+  });
+  refreshStatusAccents();
+  renderRosterStats();
+}
+
+function render(){
+  renderRoster();
+  renderPeopleInputs();
+  updateSummaries();
+  generate();
+  renderAverage();
+  renderArchive();
+  save();
+  invalidateReport();
+}
+
+function openCopyFieldEditor(copyRow, field, i){
+  if(!copyRow || !people[i]) return;
+  const valueSpan = copyRow.querySelector('.copy-value');
+  if(!valueSpan) return;
+  const currentRaw = people[i][field] || '';
+  const input = document.createElement('input');
+  if(field === 'joinDate'){ input.type = 'date'; input.value = currentRaw; }
+  else if(field === 'discordId'){ input.type = 'text'; input.value = currentRaw; input.inputMode = 'numeric'; input.placeholder = '123456789012345678'; }
+  else if(field === 'name'){ input.type = 'text'; input.value = currentRaw; input.placeholder = 'Имя администратора'; }
+  else { input.type = 'text'; input.value = currentRaw; input.placeholder = 'STEAM_0:0:... или 7656119...'; }
+  input.className = 'copy-edit-input';
+  input.addEventListener('input', () => {
+    if(field === 'discordId'){ input.value = normalizeId(input.value).slice(0,21); }
+    else if(field === 'steam'){ input.value = sanitizeSteamInput(input.value); }
+  });
+  valueSpan.replaceWith(input);
+  input.focus();
+  if(input.type !== 'date' && input.select) input.select();
+  let finished = false;
+  const finish = () => {
+    if(finished) return;
+    finished = true;
+    let val = input.value.trim();
+    if(field === 'discordId'){
+      val = normalizeId(val);
+      if(!isValidDiscordId(val)){ showToast('Некорректный Discord ID (15–21 цифра)', true); val = currentRaw; }
+    } else if(field === 'steam'){
+      if(!isValidSteamId(val)){ showToast('Некорректный Steam ID (пример: STEAM_0:0:12345678 или 7656119...)', true); val = currentRaw; }
+    } else if(field === 'name'){
+      if(!val){ showToast('Укажите имя администратора', true); val = currentRaw; }
+    } else if(field === 'joinDate'){
+      if(!val){ showToast('Укажите дату вступления в отдел', true); val = currentRaw; }
+    }
+    people[i][field] = val;
+    save();
+    renderRoster();
+    renderPeopleInputs();
+    updateSummaries();
+    generate();
+    renderAverage();
+    invalidateReport();
+  };
+  input.addEventListener('blur', finish);
+  input.addEventListener('keydown', ev => {
+    if(ev.key === 'Enter'){ ev.preventDefault(); input.blur(); }
+    if(ev.key === 'Escape'){ input.value = currentRaw; input.blur(); }
+  });
+}
+
+function updateLeaveBadgeInCard(card, p){
+  const headLeft = card.querySelector('.personhead-left');
+  if(!headLeft) return;
+  const oldBadge = headLeft.querySelector('.leave-badge');
+  if(oldBadge) oldBadge.remove();
+  const html = renderLeaveBadge(p);
+  if(html){
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    headLeft.appendChild(tmp.firstChild);
+  }
+}
+
+function leaveTextForDiscord(){
+  const entries = activeLeaveEntries();
+  if(!entries.length) return LEAVE_EMPTY;
+  return entries.map(e => {
+    const mention = renderMention(e.discordId);
+    if(e.date && e.dateEnd) return `${mention} — ${e.type} с ${e.date} до ${e.dateEnd}`;
+    if(e.date) return `${mention} — ${e.type} с ${e.date}`;
+    return `${mention} — ${e.type}`;
+  }).join('\n');
+}
+
+function generate(){
+ const lines=['**Еженедельная норма следящих**',''];
+ people.forEach(p=>{
+   const r=num(p.reports),t=num(p.tickets),credit=r*normConfig.creditPerReport;
+   const autoGrade=calcGrade(p);
+   const status=resolveNormStatus(p);
+   lines.push(`${renderMention(p.discordId)} (${p.name||'Имя не указано'} | ${p.steam||'Steam ID не указан'} | ${p.role||'Ранг не указан'}) ${r} ${r===1?'отчет':r>=5?'отчетов':'отчета'} / ${t} тикетов | - ${credit} тикетов от нормы | **${status}** [${autoGrade}]`);
+ });
+ const total=people.reduce((s,p)=>s+num(p.reports),0);
+ const totalTickets=people.reduce((s,p)=>s+num(p.tickets),0);
+ const leaveOut=leaveTextForDiscord();
+ lines.push(
+   '',
+   `**Всего отчетов:** ${total} | **Всего тикетов:** ${totalTickets}`,
+   `**Отпуск / Мороз:**`,
+   leaveOut || LEAVE_EMPTY,
+   `**Дата:** ${todayDDMM()}`
+ );
+ const text = lines.join('\n');
+ const out = $('#output');
+ if(out) out.value = text;
+ return text;
+}
+
+// ══════════════ ПАРСЕР СТАРОГО ОТЧЁТА ══════════════
+function parseDiscordReport(text){
+  const lines = String(text||'').split(/\r?\n/).map(l=>l.trim());
+  const peopleParsed = [];
+  const leaveEntries = [];
+  let totalReports = null, totalTickets = null;
+
+  for(const line of lines){
+    if(!line) continue;
+    const totalM = line.match(/Всего\s+отч[её]тов:\s*\*?\*?(\d+)\*?\*?.*?Всего\s+тикетов:\s*\*?\*?(\d+)/i);
+    if(totalM){
+      totalReports = Number(totalM[1]);
+      totalTickets = Number(totalM[2]);
+      continue;
+    }
+    const pM = line.match(/^(?:<@!?(\d+)>|@\S+|\S+)\s*\(([^|)]+)\|\s*([^|)]+)\|\s*([^)]+)\)\s*(\d+)\s+\S+\s*\/\s*(\d+)\s+\S+(?:.*?\|.*?\*\*(.+?)\*\*\s*\[([^\]]+)\])?/i);
+    if(pM){
+      const discordId = normalizeId(pM[1] || '');
+      const name = pM[2].trim();
+      const steam = pM[3].trim();
+      const role = pM[4].trim();
+      const reports = Number(pM[5]) || 0;
+      const tickets = Number(pM[6]) || 0;
+      const status = (pM[7] || '').trim();
+      let grade = normalizeGrade((pM[8] || '').trim());
+      if(!grade) grade = calcGradeNumbers(reports, tickets);
+      peopleParsed.push({ discordId, name, steam, role, reports, tickets, status, grade });
+      continue;
+    }
+    const lM = line.match(/^(?:<@!?(\d+)>|@\S+|\S+)\s*[—–-]\s*(Отпуск|Мороз)(?:\s+с\s+(\d{1,2}\.\d{1,2}))?(?:\s+до\s+(\d{1,2}\.\d{1,2}))?/i);
+    if(lM){
+      leaveEntries.push({
+        discordId: normalizeId(lM[1] || ''),
+        name: '',
+        steam: '',
+        type: lM[2],
+        date: lM[3] || '',
+        dateEnd: lM[4] || ''
+      });
+    }
+  }
+  return { people: peopleParsed, leaveEntries, totalReports, totalTickets };
+}
+
+function findMatchingPerson(parsed){
+  const id = normalizeId(parsed.discordId);
+  const st = (parsed.steam||'').trim().toUpperCase();
+  const nm = (parsed.name||'').trim().toLowerCase();
+  return people.find(p => {
+    const pId = normalizeId(p.discordId);
+    const pSt = (p.steam||'').trim().toUpperCase();
+    const pNm = (p.name||'').trim().toLowerCase();
+    if(id && pId && id === pId) return true;
+    if(st && pSt && st === pSt) return true;
+    if(nm && pNm && nm === pNm) return true;
+    return false;
+  });
+}
+
+function importReportToArchive(text, dateStr){
+  const parsed = parseDiscordReport(text);
+  if(!parsed.people.length && !parsed.leaveEntries.length){
+    return { ok: false, error: 'Не удалось распознать ни одной строки отчёта' };
+  }
+  const dt = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
+  if(isNaN(dt.getTime())) return { ok: false, error: 'Некорректная дата' };
+  const isoDate = isoDateOnly(getWeekMonday(dt));
+  const weekLabel = getWeekLabel(dt);
+
+  const snapPeople = [];
+  for(const pp of parsed.people){
+    const match = findMatchingPerson(pp);
+    if(!match) continue;
+    const grade = pp.grade || calcGradeNumbers(pp.reports, pp.tickets);
+    snapPeople.push({
+      discordId: match.discordId || '',
+      name: match.name || '',
+      steam: match.steam || '',
+      role: match.role || '',
+      joinDate: match.joinDate || '',
+      leaveType: match.leaveType || '',
+      leaveDate: match.leaveDate || '',
+      leaveDateEnd: match.leaveDateEnd || '',
+      reports: pp.reports,
+      tickets: pp.tickets,
+      grade: grade,
+      status: pp.status || resolveStatus({...match, reports: pp.reports, tickets: pp.tickets}, pp.reports>=normConfig.minReports && pp.tickets>=Math.max(0, normConfig.baseNorm-pp.reports*normConfig.creditPerReport), grade)
+    });
+  }
+
+  // Если в отчёте кто-то был в отпуске/морозе, но его нет в основном списке people строк — добавим по возможности
+  const leaveEntriesOut = parsed.leaveEntries.map(le => {
+    const match = findMatchingPerson(le);
+    return {
+      discordId: match?.discordId || le.discordId || '',
+      steam: match?.steam || le.steam || '',
+      name: match?.name || le.name || '',
+      type: le.type,
+      date: le.date,
+      dateEnd: le.dateEnd
+    };
+  });
+
+  const totalReports = parsed.totalReports ?? snapPeople.reduce((s,p)=>s+num(p.reports),0);
+  const totalTickets = parsed.totalTickets ?? snapPeople.reduce((s,p)=>s+num(p.tickets),0);
+
+  const entry = {
+    isoDate,
+    weekLabel,
+    imported: true,
+    savedAt: formatDateTime(new Date()),
+    _v: ENRICH_VERSION,
+    snapshot: {
+      people: snapPeople,
+      leaveEntries: leaveEntriesOut,
+      totalReports,
+      totalTickets
+    },
+    text: String(text).trim()
+  };
+
+  const idx = archive.findIndex(a => a && a.isoDate === isoDate);
+  if(idx >= 0) archive[idx] = entry;
+  else archive.push(entry);
+  archive.sort((a,b) => (b.isoDate||'').localeCompare(a.isoDate||''));
+  saveArchive();
+  return { ok: true, count: snapPeople.length, weekLabel };
+}
+
+// ══════════════ РЕЙТИНГ ══════════════
+function personRatingKey(p){
+  return ((p.steam||'').trim().toUpperCase()) || normalizeId(p.discordId) || ((p.name||'').trim().toLowerCase());
+}
+
+function renderAverage(){
+  const container = $('#averageView');
+  if(!container) return;
+
+  // Собираем оценки из архива
+  const gradesByKey = new Map();
+  archive.forEach(a => {
+    const ps = a?.snapshot?.people || [];
+    ps.forEach(p => {
+      const key = personRatingKey(p);
+      if(!key) return;
+      const ng = normalizeGrade(p.grade);
+      const gNum = GRADE_NUMBERS[ng];
+      if(typeof gNum === 'number'){
+        if(!gradesByKey.has(key)) gradesByKey.set(key, []);
+        gradesByKey.get(key).push(gNum);
+      }
+    });
+  });
+
+  // Строим список для рейтинга
+  let list = people.map((p,i) => {
+    const key = personRatingKey(p);
+    let vals = gradesByKey.get(key) || [];
+    // Если в архиве ещё нет оценок, берём текущую (если не П и есть хоть какие-то отчёты/тикеты)
+    if(!vals.length){
+      const curGrade = calcGrade(p);
+      const gNum = GRADE_NUMBERS[curGrade];
+      if(typeof gNum === 'number' && (num(p.reports)>0 || num(p.tickets)>0)) vals = [gNum];
+    }
+    const avg = vals.length ? vals.reduce((s,x)=>s+x,0)/vals.length : null;
+    return {
+      key,
+      index: i,
+      name: headerName(p,i),
+      role: p.role || '—',
+      steam: p.steam || '',
+      weeks: vals.length,
+      avg
+    };
+  });
+
+  // Если в составе пусто, но есть архив — покажем людей из последнего архива
+  if(!list.length && archive.length){
+    const last = archive[0];
+    (last.snapshot?.people || []).forEach((p,i) => {
+      const key = personRatingKey(p);
+      const vals = gradesByKey.get(key) || [];
+      const avg = vals.length ? vals.reduce((s,x)=>s+x,0)/vals.length : null;
+      list.push({ key, index: i, name: cellName(p), role: p.role||'—', steam: p.steam||'', weeks: vals.length, avg });
+    });
+  }
+
+  list.sort((a,b) => {
+    if(a.avg === null && b.avg === null) return a.name.localeCompare(b.name,'ru');
+    if(a.avg === null) return 1;
+    if(b.avg === null) return -1;
+    return averageSortDir === 'desc' ? (b.avg - a.avg) : (a.avg - b.avg);
+  });
+
+  const rated = list.filter(x => x.avg !== null);
+  const overallAvg = rated.length ? rated.reduce((s,x)=>s+x.avg,0)/rated.length : null;
+  const leader = rated.length ? [...rated].sort((a,b)=>b.avg-a.avg)[0] : null;
+
+  const kpiHtml = `
+    <div class="avg-kpi-grid">
+      <div class="avg-kpi">
+        <div class="avg-kpi-icon"><svg class="svg-icon"><use href="#i-users"/></svg></div>
+        <div class="avg-kpi-body">
+          <div class="avg-kpi-value">${rated.length} / ${list.length}</div>
+          <div class="avg-kpi-label">оценённых администраторов</div>
+        </div>
+      </div>
+      <div class="avg-kpi">
+        <div class="avg-kpi-icon"><svg class="svg-icon"><use href="#i-star"/></svg></div>
+        <div class="avg-kpi-body">
+          <div class="avg-kpi-value">${overallAvg !== null ? overallAvg.toFixed(2) : '—'}</div>
+          <div class="avg-kpi-label">средний балл отдела</div>
+        </div>
+      </div>
+      <div class="avg-kpi leader">
+        <div class="avg-kpi-icon"><svg class="svg-icon"><use href="#i-trophy"/></svg></div>
+        <div class="avg-kpi-body">
+          <div class="avg-kpi-value">
+            ${leader ? `<span class="leader-name">${esc(leader.name)}</span><span class="leader-score">${leader.avg.toFixed(2)}</span>` : '—'}
+          </div>
+          <div class="avg-kpi-label">лидер рейтинга</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if(!list.length){
+    container.innerHTML = kpiHtml + '<div class="note">Пока нет данных для рейтинга. Добавьте администраторов и заполните отчёты, либо создайте отчёт в архив.</div>';
+    return;
+  }
+
+  const rows = list.map((item, idx) => {
+    const place = idx + 1;
+    const medalHtml = item.avg === null ? '—' :
+      (place <= 3 ? `<span class="rank-medal rank-${place}">${place}</span>` : place);
+    const isHighlight = ratingHighlightKey && ratingHighlightKey === item.key;
+    const pct = item.avg !== null ? Math.min(100, Math.max(0, item.avg / MAX_AVG * 100)) : 0;
+    const cls = averageClass(item.avg);
+    return `
+      <tr class="${isHighlight ? 'highlight-row' : ''}" data-key="${esc(item.key)}">
+        <td class="rank-cell">${medalHtml}</td>
+        <td>
+          <div class="emp-name">${esc(item.name)}</div>
+          ${item.steam ? `<div class="emp-steam">${esc(item.steam)}</div>` : ''}
+        </td>
+        <td>${esc(item.role)}</td>
+        <td class="num">${item.weeks}</td>
+        <td class="num">
+          <div class="avg-cell">
+            <span class="grade-badge ${cls}">${item.avg !== null ? item.avg.toFixed(2) : '—'}</span>
+            <div class="avg-bar"><div class="avg-bar-fill ${cls}" style="width:${pct}%"></div></div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  container.innerHTML = kpiHtml + `
+    <div class="archive-table-wrap">
+      <table class="archive-table wide">
+        <thead>
+          <tr>
+            <th class="rank-cell">#</th>
+            <th>Администратор</th>
+            <th>Ранг</th>
+            <th class="num">Недель</th>
+            <th class="num sortable" id="avgSortHeader">Средний балл <span class="sort-arrow">${averageSortDir==='desc'?'▼':'▲'}</span></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+
+  const sortHeader = $('#avgSortHeader');
+  if(sortHeader){
+    sortHeader.onclick = () => {
+      averageSortDir = averageSortDir === 'desc' ? 'asc' : 'desc';
+      renderAverage();
+    };
+  }
+
+  if(ratingHighlightKey){
+    const tr = container.querySelector('tr.highlight-row');
+    if(tr) tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+// ══════════════ АРХИВ ══════════════
+function renderArchive(){
+  const container = $('#archive');
+  const badge = $('#archiveBadge');
+  if(!container) return;
+  if(badge){
+    if(archive.length){
+      badge.style.display = '';
+      badge.textContent = archive.length;
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  let list = [...archive];
+  const q = archiveSearchQuery.trim().toLowerCase();
+  if(q){
+    list = list.filter(a => {
+      if((a.weekLabel||'').toLowerCase().includes(q)) return true;
+      if((a.isoDate||'').includes(q)) return true;
+      if((a.text||'').toLowerCase().includes(q)) return true;
+      const ps = a.snapshot?.people || [];
+      return ps.some(p => (p.name||'').toLowerCase().includes(q) || (p.steam||'').toLowerCase().includes(q) || (p.discordId||'').includes(q));
+    });
+  }
+
+  list.sort((a,b) => {
+    if(archiveSortMode === 'date-desc') return (b.isoDate||'').localeCompare(a.isoDate||'');
+    if(archiveSortMode === 'date-asc') return (a.isoDate||'').localeCompare(b.isoDate||'');
+    const ar = a.snapshot?.totalReports ?? (a.snapshot?.people||[]).reduce((s,p)=>s+num(p.reports),0);
+    const br = b.snapshot?.totalReports ?? (b.snapshot?.people||[]).reduce((s,p)=>s+num(p.reports),0);
+    if(archiveSortMode === 'reports-desc') return br - ar;
+    return ar - br;
+  });
+
+  if(!list.length){
+    container.innerHTML = '<div class="note">Архив пуст. Создайте отчёт во вкладке «Отчёт» или импортируйте старый.</div>';
+    return;
+  }
+
+  container.innerHTML = list.map(a => {
+    const idx = archive.indexOf(a);
+    const snap = a.snapshot || { people: [], leaveEntries: [], totalReports: 0, totalTickets: 0 };
+    const totalReports = Number(snap.totalReports) || (snap.people||[]).reduce((s,p)=>s+num(p.reports),0);
+    const totalTickets = Number.isFinite(Number(snap.totalTickets)) ? Number(snap.totalTickets) : (snap.people||[]).reduce((s,p)=>s+num(p.tickets),0);
+    const adminCount = (snap.people || []).length;
+    const badgeCls = a.imported ? 'import' : 'saved';
+    const badgeText = a.imported ? 'Импорт' : 'Сохранён';
+    return `
+      <details class="archive-entry" data-archive-i="${idx}">
+        <summary>
+          <div class="archive-title">
+            <span class="week-icon"><svg class="svg-icon"><use href="#i-calendar"/></svg></span>
+            <span class="week-label">${esc(a.weekLabel || a.isoDate || '—')}</span>
+            <span class="archive-badge ${badgeCls}">${badgeText}</span>
+          </div>
+          <div class="archive-meta">
+            <span class="meta-pill"><svg class="svg-icon"><use href="#i-users"/></svg><b>${adminCount}</b></span>
+            <span class="meta-pill"><svg class="svg-icon"><use href="#i-report"/></svg><b>${totalReports}</b></span>
+            <span class="meta-pill"><svg class="svg-icon"><use href="#i-ticket"/></svg><b>${totalTickets}</b></span>
+            <span class="archive-date">${esc(a.savedAt || '')}</span>
+          </div>
+        </summary>
+        <div class="archive-body">
+          ${renderPeopleTable(snap)}
+          ${renderFooter(snap, a.isoDate)}
+          <div class="actions">
+            <button type="button" class="primary" data-arch-copy="${idx}"><svg class="svg-icon"><use href="#i-copy"/></svg>Копировать текст</button>
+            <button type="button" data-arch-date="${idx}"><svg class="svg-icon"><use href="#i-calendar"/></svg>Изменить дату</button>
+            <button type="button" class="danger" data-arch-del="${idx}"><svg class="svg-icon"><use href="#i-trash"/></svg>Удалить</button>
+          </div>
+          <pre>${esc(a.text || '')}</pre>
+        </div>
+      </details>
+    `;
+  }).join('');
+}
+
+// ══════════════ МОДАЛКИ ══════════════
+function openModal(id){ const m = document.getElementById(id); if(m) m.style.display = 'flex'; }
+function closeModal(id){ const m = document.getElementById(id); if(m) m.style.display = 'none'; }
+
+function openKickModal(i){
+  if(!people[i]) return;
+  kickIndex = i;
+  const name = headerName(people[i], i);
+  $('#kickReasonName').textContent = name;
+  $('#kickReasonInput').value = '';
+  $('#kickStepReason').style.display = '';
+  $('#kickStepConfirm').style.display = 'none';
+  $('#kickNext').style.display = '';
+  $('#kickBack').style.display = 'none';
+  $('#kickConfirm').style.display = 'none';
+  openModal('kickModal');
+  setTimeout(()=>$('#kickReasonInput').focus(), 50);
+}
+
+// ══════════════ СОЗДАНИЕ ОТЧЁТА ══════════════
+function createWeeklyReport(){
+  const text = generate();
+  const now = new Date();
+  const isoDate = isoDateOnly(getWeekMonday(now));
+  const weekLabel = getWeekLabel(now);
+  const snap = buildSnapshot();
+  const entry = {
+    isoDate,
+    weekLabel,
+    imported: false,
+    savedAt: formatDateTime(now),
+    _v: ENRICH_VERSION,
+    snapshot: snap,
+    text
+  };
+  const idx = archive.findIndex(a => a && a.isoDate === isoDate);
+  if(idx >= 0) archive[idx] = entry;
+  else archive.push(entry);
+  archive.sort((a,b) => (b.isoDate||'').localeCompare(a.isoDate||''));
+  reportCreated = true;
+  renderReportView();
+  updateReportVisibility();
+  renderArchive();
+  renderAverage();
+  saveArchive();
+  showToast('Отчёт создан и сохранён в архив за ' + weekLabel);
+}
+
+// ══════════════ ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ ══════════════
+function bindEvents(){
+  // Табы
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tab));
+      if(tab === 'average') renderAverage();
+      if(tab === 'archive') renderArchive();
+    });
+  });
+
+  // Сворачивание панелей
+  document.querySelectorAll('.section-collapse-toggle').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.target;
+      const panel = document.getElementById(id);
+      if(panel){
+        panel.classList.toggle('collapsed');
+        savePanelState();
+      }
+    });
+  });
+
+  // Кнопка "Добавить администратора"
+  const addBtn = $('#add');
+  if(addBtn){
+    addBtn.addEventListener('click', () => {
+      $('#adminName').value = '';
+      $('#adminRole').value = 'Администратор';
+      $('#adminSteam').value = '';
+      $('#adminDiscord').value = '';
+      $('#adminJoinDate').value = isoDateOnly(new Date());
+      openModal('addAdminModal');
+      setTimeout(()=>$('#adminName').focus(), 50);
+    });
+  }
+
+  const adminCancel = $('#adminCancel');
+  if(adminCancel) adminCancel.addEventListener('click', ()=>closeModal('addAdminModal'));
+
+  const adminSave = $('#adminSave');
+  if(adminSave){
+    adminSave.addEventListener('click', () => {
+      const name = $('#adminName').value.trim();
+      const role = $('#adminRole').value;
+      const steam = sanitizeSteamInput($('#adminSteam').value.trim());
+      const discordId = normalizeId($('#adminDiscord').value.trim());
+      const joinDate = $('#adminJoinDate').value.trim();
+
+      if(!name){ showToast('Укажите имя администратора', true); return; }
+      if(steam && !isValidSteamId(steam)){ showToast('Некорректный Steam ID', true); return; }
+      if(discordId && !isValidDiscordId(discordId)){ showToast('Некорректный Discord ID', true); return; }
+
+      people.push({
+        name, role, steam, discordId, joinDate,
+        reports: 0, tickets: 0,
+        leaveType: '', leaveDate: '', leaveDateEnd: ''
+      });
+      sortPeopleByRank();
+      closeModal('addAdminModal');
+      render();
+      renderArchive();
+      showToast('Администратор добавлен');
+    });
+  }
+
+  // Модалка выгона
+  const kickCancel = $('#kickCancel');
+  if(kickCancel) kickCancel.addEventListener('click', ()=>closeModal('kickModal'));
+  const kickBack = $('#kickBack');
+  if(kickBack){
+    kickBack.addEventListener('click', () => {
+      $('#kickStepReason').style.display = '';
+      $('#kickStepConfirm').style.display = 'none';
+      $('#kickNext').style.display = '';
+      $('#kickBack').style.display = 'none';
+      $('#kickConfirm').style.display = 'none';
+    });
+  }
+  const kickNext = $('#kickNext');
+  if(kickNext){
+    kickNext.addEventListener('click', () => {
+      const reason = $('#kickReasonInput').value.trim();
+      if(!reason){ showToast('Укажите причину выгона', true); return; }
+      if(kickIndex < 0 || !people[kickIndex]) return;
+      const name = headerName(people[kickIndex], kickIndex);
+      $('#kickText').innerHTML = `Вы уверены, что хотите выгнать администратора <strong>${esc(name)}</strong>?<br><br>Причина: ${esc(reason)}`;
+      $('#kickStepReason').style.display = 'none';
+      $('#kickStepConfirm').style.display = '';
+      $('#kickNext').style.display = 'none';
+      $('#kickBack').style.display = '';
+      $('#kickConfirm').style.display = '';
+    });
+  }
+  const kickConfirm = $('#kickConfirm');
+  if(kickConfirm){
+    kickConfirm.addEventListener('click', () => {
+      if(kickIndex < 0 || !people[kickIndex]) return;
+      const name = headerName(people[kickIndex], kickIndex);
+      people.splice(kickIndex, 1);
+      kickIndex = -1;
+      closeModal('kickModal');
+      render();
+      renderArchive();
+      showToast('Администратор ' + name + ' выгнан');
+    });
+  }
+
+  // Модалка нормы
+  const editNormBtn = $('#editNormBtn');
+  if(editNormBtn){
+    editNormBtn.addEventListener('click', () => {
+      $('#normMinReports').value = normConfig.minReports;
+      $('#normBase').value = normConfig.baseNorm;
+      $('#normCredit').value = normConfig.creditPerReport;
+      openModal('normModal');
+    });
+  }
+  const normCancel = $('#normCancel');
+  if(normCancel) normCancel.addEventListener('click', ()=>closeModal('normModal'));
+  const normSave = $('#normSave');
+  if(normSave){
+    normSave.addEventListener('click', () => {
+      const minR = Number($('#normMinReports').value);
+      const base = Number($('#normBase').value);
+      const credit = Number($('#normCredit').value);
+      if(!Number.isFinite(minR) || minR < 0){ showToast('Некорректное значение отчётов', true); return; }
+      if(!Number.isFinite(base) || base < 1){ showToast('Некорректное значение тикетов', true); return; }
+      if(!Number.isFinite(credit) || credit < 0){ showToast('Некорректное значение снятия тикетов', true); return; }
+      normConfig.minReports = Math.round(minR);
+      normConfig.baseNorm = Math.round(base);
+      normConfig.creditPerReport = Math.round(credit);
+      document.querySelectorAll('.norm-display').forEach(el => {
+        const k = el.dataset.norm;
+        if(k in normConfig) el.textContent = normConfig[k];
+      });
+      closeModal('normModal');
+      render();
+      renderAverage();
+      showToast('Норма обновлена');
+    });
+  }
+
+  // Модалка даты архива
+  const archDateCancel = $('#archiveDateCancel');
+  if(archDateCancel) archDateCancel.addEventListener('click', ()=>closeModal('archiveDateModal'));
+  const archDateSave = $('#archiveDateSave');
+  if(archDateSave){
+    archDateSave.addEventListener('click', () => {
+      const val = $('#archiveDateInput').value;
+      if(!val || archiveDateEditIdx < 0 || !archive[archiveDateEditIdx]) return;
+      const dt = new Date(val + 'T12:00:00');
+      if(isNaN(dt.getTime())){ showToast('Некорректная дата', true); return; }
+      const entry = archive[archiveDateEditIdx];
+      entry.isoDate = isoDateOnly(getWeekMonday(dt));
+      entry.weekLabel = getWeekLabel(dt);
+      archive.sort((a,b) => (b.isoDate||'').localeCompare(a.isoDate||''));
+      archiveDateEditIdx = -1;
+      closeModal('archiveDateModal');
+      renderArchive();
+      renderAverage();
+      saveArchive();
+      showToast('Дата архива изменена');
+    });
+  }
+
+  // Закрытие модалок по data-close и по клику на фон
+  document.querySelectorAll('.modal-close[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', (e) => {
+      if(e.target === ov) ov.style.display = 'none';
+    });
+  });
+
+  // Делегирование событий в #rosterView
+  const rosterView = $('#rosterView');
+  if(rosterView){
+    rosterView.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('.copy-edit-btn');
+      if(editBtn){
+        e.stopPropagation();
+        const row = editBtn.closest('.copy-row');
+        openCopyFieldEditor(row, editBtn.dataset.field, Number(editBtn.dataset.i));
+        return;
+      }
+      const ratingBtn = e.target.closest('.rating-btn');
+      if(ratingBtn){
+        e.stopPropagation();
+        const i = Number(ratingBtn.dataset.i);
+        if(people[i]){
+          ratingHighlightKey = personRatingKey(people[i]);
+          const avgTabBtn = document.querySelector('.tab[data-tab="average"]');
+          if(avgTabBtn) avgTabBtn.click();
+          clearTimeout(ratingHighlightTimer);
+          ratingHighlightTimer = setTimeout(()=>{ ratingHighlightKey = null; renderAverage(); }, 3500);
+        }
+        return;
+      }
+      const kickBtn = e.target.closest('.kick-btn');
+      if(kickBtn){
+        e.stopPropagation();
+        openKickModal(Number(kickBtn.dataset.i));
+        return;
+      }
+      const copyRow = e.target.closest('.copy-row');
+      if(copyRow){
+        const val = copyRow.querySelector('.copy-value')?.dataset.copy || '';
+        if(val){
+          copyText(val).then(ok => {
+            if(ok){
+              copyRow.classList.add('copied');
+              setTimeout(()=>copyRow.classList.remove('copied'), 650);
+              showToast('Скопировано');
+            }
+          });
+        }
+        return;
+      }
+      const head = e.target.closest('.personhead');
+      if(head){
+        const card = head.closest('.person');
+        if(card){
+          const i = Number(card.dataset.i);
+          card.classList.toggle('collapsed');
+          if(people[i]) people[i].collapsed = card.classList.contains('collapsed');
+          save();
+        }
+        return;
+      }
+      const body = e.target.closest('.person-body');
+      if(body){
+        const card = body.closest('.person');
+        if(card){
+          card.classList.toggle('collapsed');
+          const i = Number(card.dataset.i);
+          if(people[i]) people[i].collapsed = card.classList.contains('collapsed');
+          save();
+        }
+      }
+    });
+
+    rosterView.addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-k]');
+      if(!sel) return;
+      const i = Number(sel.dataset.i);
+      const k = sel.dataset.k;
+      if(!people[i]) return;
+      people[i][k] = sel.value;
+      if(k === 'leaveType' && !sel.value){
+        people[i].leaveDate = '';
+        people[i].leaveDateEnd = '';
+      }
+      if(k === 'role'){
+        sortPeopleByRank();
+        save();
+        render();
+        renderArchive();
+        return;
+      }
+      const card = document.querySelector(`#rosterView .person[data-i="${i}"]`);
+      if(card){
+        updateLeaveBadgeInCard(card, people[i]);
+        if(k === 'leaveType'){
+          renderRoster();
+        }
+      }
+      save();
+      updateSummaries();
+      generate();
+      renderAverage();
+      invalidateReport();
+    });
+
+    rosterView.addEventListener('input', (e) => {
+      const inp = e.target.closest('input[data-k="leaveDate"], input[data-k="leaveDateEnd"]');
+      if(!inp) return;
+      const i = Number(inp.dataset.i);
+      const k = inp.dataset.k;
+      if(!people[i]) return;
+      let v = inp.value.replace(/[^\d.]/g,'').slice(0,5);
+      inp.value = v;
+      people[i][k] = v;
+      const card = document.querySelector(`#rosterView .person[data-i="${i}"]`);
+      if(card) updateLeaveBadgeInCard(card, people[i]);
+      save();
+      updateSummaries();
+      generate();
+      invalidateReport();
+    });
+  }
+
+  // Делегирование в #people (инпуты отчётов/тикетов)
+  const peopleEl = $('#people');
+  if(peopleEl){
+    peopleEl.addEventListener('input', (e) => {
+      const inp = e.target.closest('input.num-input[data-k]');
+      if(!inp) return;
+      const i = Number(inp.dataset.i);
+      const k = inp.dataset.k;
+      if(!people[i]) return;
+      people[i][k] = num(inp.value);
+      updateSummaries();
+      generate();
+      renderAverage();
+      invalidateReport();
+      save();
+    });
+  }
+
+  // Отчёт: кнопки
+  const createBtn = $('#createReport');
+  if(createBtn) createBtn.addEventListener('click', createWeeklyReport);
+
+  const resetBtn = $('#resetReport');
+  if(resetBtn){
+    resetBtn.addEventListener('click', () => {
+      reportCreated = false;
+      updateReportVisibility();
+      showToast('Отчёт сброшен. Изменения сохранены в составе.');
+    });
+  }
+
+  const copyBtn = $('#copy');
+  if(copyBtn){
+    copyBtn.addEventListener('click', async () => {
+      const txt = $('#output')?.value || generate();
+      const ok = await copyText(txt);
+      showToast(ok ? 'Текст скопирован в буфер обмена' : 'Не удалось скопировать', !ok);
+    });
+  }
+
+  const output = $('#output');
+  if(output) output.addEventListener('click', () => output.select());
+
+  // Архив: поиск и сортировка
+  const archSearch = $('#archiveSearch');
+  if(archSearch){
+    archSearch.addEventListener('input', () => {
+      archiveSearchQuery = archSearch.value;
+      renderArchive();
+    });
+  }
+  const archSort = $('#archiveSort');
+  if(archSort){
+    archSort.addEventListener('change', () => {
+      archiveSortMode = archSort.value;
+      renderArchive();
+    });
+  }
+
+  // Импорт
+  const toggleImport = $('#toggleImport');
+  if(toggleImport){
+    toggleImport.addEventListener('click', () => {
+      const box = $('#importBox');
+      const open = box.style.display === 'none';
+      box.style.display = open ? '' : 'none';
+      if(open){
+        $('#importDate').value = isoDateOnly(new Date());
+        $('#importStatus').textContent = '';
+        $('#importStatus').className = 'import-status';
+      }
+    });
+  }
+  const cancelImport = $('#cancelImport');
+  if(cancelImport){
+    cancelImport.addEventListener('click', () => {
+      $('#importBox').style.display = 'none';
+    });
+  }
+  const importBtn = $('#importBtn');
+  if(importBtn){
+    importBtn.addEventListener('click', () => {
+      const text = $('#importText').value.trim();
+      const dateStr = $('#importDate').value;
+      const st = $('#importStatus');
+      if(!text){
+        st.textContent = 'Вставьте текст отчёта';
+        st.className = 'import-status err';
+        return;
+      }
+      const res = importReportToArchive(text, dateStr);
+      if(!res.ok){
+        st.textContent = 'Ошибка: ' + res.error;
+        st.className = 'import-status err';
+        return;
+      }
+      st.textContent = `Импортировано: ${res.count} администраторов за неделю ${res.weekLabel}`;
+      st.className = 'import-status ok';
+      $('#importText').value = '';
+      $('#importBox').style.display = 'none';
+      renderArchive();
+      renderAverage();
+      showToast('Отчёт импортирован в архив');
+    });
+  }
+
+  // Архив: кнопки внутри записей
+  const archiveEl = $('#archive');
+  if(archiveEl){
+    archiveEl.addEventListener('click', (e) => {
+      const copyA = e.target.closest('[data-arch-copy]');
+      if(copyA){
+        e.preventDefault();
+        const a = archive[Number(copyA.dataset.archCopy)];
+        if(a) copyText(a.text || '').then(ok => showToast(ok ? 'Текст отчёта скопирован' : 'Ошибка копирования', !ok));
+        return;
+      }
+      const delA = e.target.closest('[data-arch-del]');
+      if(delA){
+        e.preventDefault();
+        const idx = Number(delA.dataset.archDel);
+        if(archive[idx]){
+          archive.splice(idx, 1);
+          saveArchive();
+          renderArchive();
+          renderAverage();
+          showToast('Запись удалена из архива');
+        }
+        return;
+      }
+      const dateA = e.target.closest('[data-arch-date]');
+      if(dateA){
+        e.preventDefault();
+        archiveDateEditIdx = Number(dateA.dataset.archDate);
+        const a = archive[archiveDateEditIdx];
+        if(a){
+          $('#archiveDateInput').value = a.isoDate || isoDateOnly(new Date());
+          openModal('archiveDateModal');
+        }
+      }
+    });
+  }
+}
+
+function updateNormDisplay(){
+  document.querySelectorAll('.norm-display').forEach(el => {
+    const k = el.dataset.norm;
+    if(k in normConfig) el.textContent = normConfig[k];
+  });
+}
+
+function startApp(){
+  booting = true;
+  loadNormConfig();
+  loadPanelState();
+  load();
+  loadArchive();
+  if(autoClearExpiredLeaves()) writeLocalCache();
+  updateNormDisplay();
+  bindEvents();
+  render();
+  booting = false;
+}
+
+// ══════════════ STEAM AUTH ══════════════
+(async function steamAuthInit(){
+  const params = new URLSearchParams(location.search);
+  const authScreen = document.getElementById('authScreen');
+  const appRoot = document.getElementById('appRoot');
+
+  function showLogin(denied, failed){
+    if(appRoot) appRoot.style.display = 'none';
+    if(authScreen) authScreen.style.display = 'block';
+    if(denied){
+      const d = document.getElementById('authDeniedMsg');
+      if(d) d.style.display = 'block';
+    }
+    if(failed){
+      const e = document.getElementById('authErrorMsg');
+      if(e) e.style.display = 'block';
+    }
+  }
+
+  function showApp(){
+    if(authScreen) authScreen.style.display = 'none';
+    if(appRoot) appRoot.style.display = '';
+  }
+
+  let user = null;
+  try{
+    const r = await fetch('/api/me', { credentials: 'same-origin' });
+    user = await r.json();
+  }catch(e){
+    console.error('me check failed', e);
+  }
+
+  if(!user){
+    const denied = params.get('auth') === 'denied';
+    const failed = params.get('auth') === 'failed';
+    showLogin(denied, failed);
+    return;
+  }
+
+  // Пользователь авторизован — стартуем приложение
+  startApp();
+
+  // Загружаем актуальные данные с сервера (они главнее localStorage)
+  try{
+    const r = await fetch('/api/data', { credentials: 'same-origin' });
+    if(r.ok){
+      const data = await r.json();
+      if(data && Array.isArray(data.people)){
+        people = normalizePeopleList(data.people);
+        sortPeopleByRank();
+      }
+      if(data && Array.isArray(data.archive)){
+        const n = normalizeArchiveList(data.archive);
+        archive = n.archive;
+      }
+      if(data && data.normConfig){
+        if(Number.isFinite(data.normConfig.minReports)) normConfig.minReports = Math.max(0, data.normConfig.minReports);
+        if(Number.isFinite(data.normConfig.baseNorm)) normConfig.baseNorm = Math.max(1, data.normConfig.baseNorm);
+        if(Number.isFinite(data.normConfig.creditPerReport)) normConfig.creditPerReport = Math.max(0, data.normConfig.creditPerReport);
+      }
+      writeLocalCache();
+      updateNormDisplay();
+      render();
+    } else if(r.status === 401){
+      showLogin(false, false);
+      return;
+    }
+  }catch(e){
+    console.error('data load failed', e);
+  }
+
+  showApp();
+
+  // Кнопка выхода
+  const logoutBtn = document.createElement('button');
+  logoutBtn.textContent = 'Выйти из Steam';
+  logoutBtn.style.cssText = 'position:fixed;top:14px;right:14px;z-index:9999;font-size:12px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#b4b4bb;cursor:pointer';
+  logoutBtn.onclick = async () => {
+    try{ await fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' }); }catch(e){}
+    location.href = '/';
+  };
+  document.body.appendChild(logoutBtn);
+
+  if(params.get('auth')) history.replaceState({}, '', location.pathname);
+})();
+</script>
+</body>
+</html>
